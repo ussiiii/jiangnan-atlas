@@ -1,0 +1,137 @@
+[
+  {
+    "id": "yangzhou",
+    "name": "扬州（广陵）",
+    "modern": "扬州市",
+    "coordinates": [
+      119.42,
+      32.39
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "唐朝最繁华的经济中心之一，有“扬一益二”之称。地处长江与大运河交汇处，是全国最大的漕运枢纽和海外贸易港口，也是盐铁转运使驻地。中晚唐时期，扬州商贾云集，夜市繁华，成为江南财富的象征。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "suzhou",
+    "name": "苏州（吴郡）",
+    "modern": "苏州市",
+    "coordinates": [
+      120.62,
+      31.32
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "唐朝江南重要的农业与丝织业中心。中唐以后人口与赋税快速增长，成为江南唯一的“雄州”。苏州城历史悠久，水系发达，是江南东道的重要治所之一，也是丝绸和粮食的重要产地。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "hangzhou",
+    "name": "杭州（余杭郡 / 钱塘）",
+    "modern": "杭州市",
+    "coordinates": [
+      120.15,
+      30.28
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "隋唐大运河开通后迅速崛起的新兴城市。唐后期已成为“江南列郡，余杭为大”的重要州郡。李泌开六井解决饮水问题，西湖开始得到整治，为后来成为东南名城奠定基础。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "yuezhou",
+    "name": "越州（会稽）",
+    "modern": "绍兴市",
+    "coordinates": [
+      120.58,
+      30.01
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "唐朝浙江东道的治所，文化底蕴深厚。这里是诗人与名士的重要聚集地，全唐诗中大量作品与越州相关。越窑青瓷闻名天下，也是江南重要的农业与手工业产区。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "runzhou",
+    "name": "润州",
+    "modern": "镇江市",
+    "coordinates": [
+      119.45,
+      32.2
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "长江与江南运河的交汇咽喉，唐朝重要的漕运枢纽。开元以后年运漕粮可达百万石，地位十分关键。晚唐一度成为浙江西道治所，也是镇海军节度使驻地，军事与交通意义重大。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "xuanzhou",
+    "name": "宣州",
+    "modern": "宣城市",
+    "coordinates": [
+      118.76,
+      30.95
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "唐朝江南重要的经济与文化名城，盛时户口超过扬州。以产纸、笔、茶和铜器闻名，也是诗人常游之地（李白、杜牧等均有诗作）。宣歙观察使治所一度设于此，是皖南地区的中心。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "jiangzhou",
+    "name": "江州（浔阳）",
+    "modern": "九江市",
+    "coordinates": [
+      116,
+      29.7
+    ],
+    "layer": "cities",
+    "start": 618,
+    "end": 907,
+    "description": "长江中游与鄱阳湖交汇的重要节点，连接东西与南北的交通要地。白居易曾贬为江州司马，写下《琵琶行》。这里也是文人墨客常经之地，庐山更增添了其文化吸引力。",
+    "status": "draft",
+    "sources": []
+  },
+  {
+    "id": "event-1",
+    "name": "江南城市与时代变迁",
+    "modern": "扬州附近",
+    "coordinates": [
+      119.5,
+      32.48
+    ],
+    "layer": "events",
+    "start": 755,
+    "end": 763,
+    "description": "事件展示占位记录：用于演示 755—763 年的时间筛选和详情联动。不是经考证的地方史事件，请用有出处的史料替换。",
+    "status": "example",
+    "sources": []
+  },
+  {
+    "id": "culture-1",
+    "name": "诗词与城市专题",
+    "modern": "杭州附近",
+    "coordinates": [
+      120.22,
+      30.32
+    ],
+    "layer": "culture",
+    "start": 820,
+    "end": 826,
+    "description": "文化专题占位记录，演示诗词、作者、城市的关联方式。尚未录入经校核的作品与地点。",
+    "status": "example",
+    "sources": []
+  }
+]
