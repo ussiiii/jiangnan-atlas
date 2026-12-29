@@ -79,3 +79,7 @@ git push -u origin main
 5. 只有部署成功返回 workers.dev 地址且实际打开验收后，才算上线。首次可能需要用户开通 workers.dev 子域名。
 
 GitHub 检查流程只构建与测试，不自动发布，不需要保存 Cloudflare 密钥。pnpm 锁文件已提供；若使用 pnpm 可运行 `pnpm install --frozen-lockfile`。npm 首次安装生成 package-lock 后应提交并将 CI 改为 npm ci。
+
+---
+
+部署：main 分支推送到 GitHub 后由 Cloudflare Workers Builds 自动执行 `npx wrangler deploy`，站点由 `site/` 目录静态托管（见 `wrangler.jsonc`）。
