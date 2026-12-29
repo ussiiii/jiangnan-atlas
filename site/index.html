@@ -3986,6 +3986,35 @@ void main() {
   .category .category-spark { max-width: 60px; }
   .category .category-coverage { font-size: 9px; }
 }
+/* ===== 城郭风物：点击州郡后的三维入城 ===== */
+#atlas-map.is-city #map-labels{opacity:0;visibility:hidden;transition:opacity .55s ease}
+#city-plate{position:fixed;left:50%;bottom:clamp(52px,8vh,96px);transform:translateX(-50%);z-index:19;display:flex;align-items:center;gap:14px;padding:9px 22px 10px;color:#f7edd4;background:linear-gradient(180deg,#1b2a22e6,#0f1c16f0);border:1px solid #d8c28f5c;border-radius:2px;box-shadow:0 16px 44px #05100c73,inset 0 0 0 3px #efe4c31f;pointer-events:none;animation:city-plate-in .85s cubic-bezier(.2,.8,.2,1) both}
+#city-plate[hidden]{display:none}
+#city-plate .plate-name{font:22px/1 var(--atlas-type);letter-spacing:.34em;text-indent:.34em}
+#city-plate .plate-sep{width:1px;height:20px;background:#d8c28f4d}
+#city-plate .plate-meta{font:10px/1.6 var(--atlas-type);letter-spacing:.24em;color:#e8d9b3b3}
+@keyframes city-plate-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion: reduce){#city-plate{animation:none}}
+@media (max-width:700px){#city-plate .plate-name{font-size:18px;letter-spacing:.24em}#city-plate .plate-meta{display:none}}
+
+/* ===== 人物行迹：舟船与车马的行路动效 ===== */
+#journey-wake{fill:none;stroke:#fbf1d4;stroke-width:5;stroke-linecap:round;opacity:.5;stroke-dasharray:13 11;animation:journey-wake 1.9s linear infinite}
+@keyframes journey-wake{to{stroke-dashoffset:-48}}
+#journey-vehicle{display:none}
+#journey-vehicle.is-live{display:block}
+#journey-vehicle .v-bob{transform-box:fill-box;transform-origin:50% 85%;animation:vehicle-bob 3.6s ease-in-out infinite}
+#journey-vehicle .v-sail{transform-box:fill-box;transform-origin:0% 100%;animation:vehicle-sail 5.2s ease-in-out infinite}
+#journey-vehicle .v-wheel{transform-box:fill-box;transform-origin:center;animation:vehicle-wheel 1.7s linear infinite}
+#journey-vehicle .v-mode{font:9px var(--atlas-type);letter-spacing:2px;fill:#5b3f2a;paint-order:stroke;stroke:#f7edd2;stroke-width:2.6px;stroke-linejoin:round;opacity:.92}
+#journey-vehicle .vehicle-cart{display:none}
+#journey-vehicle.mode-cart .vehicle-cart{display:block}
+#journey-vehicle.mode-cart .vehicle-boat{display:none}
+@keyframes vehicle-bob{0%,100%{transform:translateY(0) rotate(-1.1deg)}50%{transform:translateY(-2.4px) rotate(1.2deg)}}
+@keyframes vehicle-sail{0%,100%{transform:skewY(0deg)}50%{transform:skewY(2deg)}}
+@keyframes vehicle-wheel{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){
+  #journey-vehicle .v-bob,#journey-vehicle .v-sail,#journey-vehicle .v-wheel,#journey-wake{animation:none}
+}
 </style>
 </head>
 <body>
@@ -4002,7 +4031,7 @@ void main() {
 </svg></span><strong id="year-display">01/01/800AD</strong><small id="era-display"></small></div><div class="date-steps forward"><button data-step="1" data-unit="day">日</button><button data-step="1" data-unit="month">月</button><button data-step="1" data-unit="year">年</button><button id="next-year" data-step="10" data-unit="year">十</button><button data-step="100" data-unit="year">百</button></div><div class="time-track"><div class="ruler"><input id="year" type="range" min="618" max="907" value="800" aria-label="选择唐代年份"></div><div class="ticks"><span>618</span><span>650</span><span>700</span><span>750</span><span>800</span><span>850</span><span>907</span></div></div><button id="play-time" aria-label="播放时间轴" title="播放 / 暂停">▶</button></header>
 <button class="panel-toggle" id="open-panel" aria-label="打开分类面板" aria-expanded="true">☰ 探索</button>
 <aside class="explorer" id="explorer"><div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="place-search" type="search" placeholder="搜索当年档案 · 古名 / 今名" aria-label="搜索当年档案"><button id="clear-search" aria-label="清除搜索">×</button></div><div class="tabs" role="tablist"><button class="active" id="tab-theme" role="tab" aria-selected="true" aria-controls="theme-panel">图志 <span>⌃</span></button><button id="tab-place" role="tab" aria-selected="false" aria-controls="place-panel">年鉴 <span>⌄</span></button><button id="tab-guide" role="tab" aria-selected="false" aria-controls="guide-panel">凡例 <span>⌄</span></button></div><div id="guide-panel" role="tabpanel" aria-labelledby="tab-guide" hidden><h2>舆图凡例</h2><p>时间轴覆盖 618–907 年。行政区划、重要历史事件和人物行迹都按所选年份更新，侧栏年鉴可跳到已录节点。</p><p>州郡用治所或古城区域概略定位。缺少逐年资料的隶属在档案中说明。人物节点按史料所载活动年份显示。</p><p>全国性事件可在侧栏阅读。江南的发生地、相关地点和区域性点位在详情中注明。</p><p>地形采用现代高程数据。岸线为约公元 800 年推定，内陆水系采用现代参考。</p><p id="period-note"></p></div><div id="theme-panel" role="tabpanel" aria-labelledby="tab-theme"><div class="panel-title"><h1>江南舆图</h1><span class="chapter-seal">山河</span><button id="close-panel" class="count" aria-label="收起分类面板">收起 ‹</button></div><div id="categories"></div></div><div id="place-panel" role="tabpanel" aria-labelledby="tab-place" hidden></div><div class="atlas-legend"><span id="city-count"></span><small>推定岸线 · 约公元 800 年</small></div></aside>
-<nav class="map-tools" aria-label="地图工具"><button id="view-mode" title="切换俯视 / 三维">俯视</button><button id="zoom-in" aria-label="放大">＋</button><button id="zoom-out" aria-label="缩小">−</button><button id="atlas-overview" title="全图视角">全图</button><button id="reset-view" title="复位视角">⌂</button><button id="reveal-places" title="重播地点点亮" disabled>点亮</button><button id="replay-opening" type="button">重播开场</button></nav><svg id="label-leaders" aria-hidden="true"><path id="label-leader-path"/></svg><svg id="journey-lines" aria-hidden="true"><path id="journey-ahead"/><path id="journey-past"/><circle id="journey-spark" r="4"/></svg><div id="map-labels"></div>
+<nav class="map-tools" aria-label="地图工具"><button id="view-mode" title="切换俯视 / 三维">俯视</button><button id="zoom-in" aria-label="放大">＋</button><button id="zoom-out" aria-label="缩小">−</button><button id="atlas-overview" title="全图视角">全图</button><button id="reset-view" title="复位视角">⌂</button><button id="reveal-places" title="重播地点点亮" disabled>点亮</button><button id="replay-opening" type="button">重播开场</button></nav><svg id="label-leaders" aria-hidden="true"><path id="label-leader-path"/></svg><svg id="journey-lines" aria-hidden="true"><path id="journey-ahead"/><path id="journey-past"/><path id="journey-wake"/><circle id="journey-spark" r="4"/><g id="journey-vehicle" aria-hidden="true"><g class="v-facing"><g class="v-bob"><g class="vehicle-boat"><path d="M-19 2q4 7 19 7t19 -7l-6 -2h-26z" fill="#8a5a34" stroke="#3a2418" stroke-width="1.1" stroke-linejoin="round"/><path d="M-15 -1q15 3 30 0" fill="none" stroke="#3a2418" stroke-width=".8" opacity=".55"/><path d="M-3 -1v-27" stroke="#40291a" stroke-width="1.4"/><g class="v-sail"><path d="M-2 -27q13 7 14 25l-14 1z" fill="#f6eccd" stroke="#6b4a2c" stroke-width=".9"/><path d="M-2 -22q10 6 11 18M-2 -16q8 5 9 13M-2 -10q6 4 6 8" fill="none" stroke="#b7a077" stroke-width=".7"/></g><path d="M-2 -28l9 -1l-3 3z" fill="#a34c36"/><path d="M-16 0q-4 -7 3 -8q5 0 5 6z" fill="#3f4a3a" stroke="#2a3226" stroke-width=".7"/><path d="M-11 -4q0 -5 3 -6" fill="none" stroke="#2a3226" stroke-width="1.5" stroke-linecap="round"/></g><g class="vehicle-cart"><path d="M14 -8q6 -4 10 -2l3 4l-2 3l-3 -2l-5 1l-3 2l-1 -3z" fill="#6b4a33" stroke="#33241a" stroke-width=".9"/><path d="M25 -10l3 -3l2 2l-2 2z" fill="#6b4a33" stroke="#33241a" stroke-width=".8"/><path d="M15 0v-4M21 0v-4" stroke="#33241a" stroke-width="1.1"/><path d="M-14 -9h12v8h-12z" fill="#f3e6c4" stroke="#503520" stroke-width="1"/><path d="M-16 -10q7 -6 16 0" fill="none" stroke="#3f4a3a" stroke-width="1.7"/><g class="v-wheel"><circle cx="-8" cy="0" r="5" fill="#e7d6ab" stroke="#3a2418" stroke-width="1.2"/><path d="M-13 0h10M-8 -5v10M-11.5 -3.5l7 7M-11.5 3.5l7 -7" stroke="#5b4128" stroke-width=".7"/></g><path d="M14 -5h-6" stroke="#3a2418" stroke-width=".8"/></g></g></g><text id="journey-vehicle-mode" class="v-mode" x="0" y="24" text-anchor="middle">舟行</text></g></svg><div id="map-labels"></div>
 <template id="runzhou-lettering">
   <svg class="city-lettering" viewBox="0 0 56 29" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
     <path d="M2 6l3 2M1 13l3 2M2 24l3-5M8 26V3h7v10H8m0-5h7M26 26V3h-7v10h7m-7-5h7m-14 8h10m-9 4h8m-9 4h10m-5-8v8"/>
@@ -4023,6 +4052,11 @@ void main() {
   <button id="geojson" type="button">导出岸线 GeoJSON</button>
   <output id="sample" aria-live="polite">点击地图查询原始 DEM 米数</output>
 </details>
+</div>
+<div id="city-plate" aria-hidden="true" hidden>
+  <span class="plate-name">州</span>
+  <span class="plate-sep" aria-hidden="true"></span>
+  <span class="plate-meta"></span>
 </div>
 <script>
 {
@@ -4729,6 +4763,7 @@ function fly(target, offset, duration=850){
   flight={start:performance.now(),from,target,startOrbit,endOrbit,turn,duration};
 }
 controls.addEventListener("start",()=>{flight=null;});
+controls.addEventListener("start",()=>{cityState.spin=false;});
 const raycaster=new THREE.Raycaster();
 function pick(clientX,clientY){
   const rect=renderer.domElement.getBoundingClientRect();
@@ -5126,6 +5161,7 @@ function syncSelection(){
 }
 function closeSelection(restoreFocus=false){
  detailAnimation?.cancel();
+ leaveCity();
  byId('selection').hidden=true;
  selectedPlace=null;
  syncSelection();
@@ -5200,6 +5236,7 @@ function selectPlace(p,move=true,trigger=null){
  }
  const close=document.createElement('button');close.textContent='×';close.setAttribute('aria-label','关闭地点详情');close.onclick=()=>closeSelection(true);card.append(close);
  if(activeClose)close.focus();
+ if(p.layer==='boundaries'&&p.coordinates)enterCity(p);else leaveCity();
  if((wasHidden||isNew)&&!reducedMotion.matches){
    detailAnimation?.cancel();
    detailAnimation=card.animate([
@@ -5544,6 +5581,7 @@ function clearJourney(){
  byId('journey-past').setAttribute('d','');
  byId('journey-ahead').setAttribute('d','');
  byId('journey-spark').classList.remove('is-live');
+ updateJourneyVehicle(null);
 }
 function updateJourneyLines(){
  const stops=terrain&&activeCategory==='people'?journeyStops().filter(stop=>stop.coordinates):[];
@@ -5582,7 +5620,8 @@ function updateJourneyLines(){
    const length=past.getTotalLength();
    past.setAttribute('stroke-dasharray',(length*reveal)+' '+length);
  }else past.removeAttribute('stroke-dasharray');
- let point=null;
+ let point=null,heading=null;
+ const visited=stops.filter(stop=>stop.start<=year).length;
  if(journeyMotion){
    const t=reducedMotion.matches?1:Math.min(1,(performance.now()-journeyMotion.start)/journeyMotion.duration);
    const fromIndex=stops.indexOf(journeyMotion.from),toIndex=stops.indexOf(journeyMotion.to);
@@ -5590,18 +5629,23 @@ function updateJourneyLines(){
      const from=projected[fromIndex],to=projected[toIndex];
      const ease=t*t*(3-2*t);
      point={x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease};
+     heading=Math.atan2(to.y-from.y,to.x-from.x);
    }
    if(t>=1)journeyMotion=null;
  }else if(year>=stops[0].start){
-   const visited=stops.filter(stop=>stop.start<=year).length;
    const current=projected[Math.min(visited,stops.length)-1];
    if(current&&valid[Math.min(visited,stops.length)-1])point=current;
+   if(point&&visited>1){
+     const previous=projected[visited-2];
+     if(previous&&valid[visited-2])heading=Math.atan2(point.y-previous.y,point.x-previous.x);
+   }
  }
  if(point){
    spark.setAttribute('cx',point.x);
    spark.setAttribute('cy',point.y);
    spark.classList.add('is-live');
  }else spark.classList.remove('is-live');
+ updateJourneyVehicle(point,heading,stops,visited);
 }
 const placeById=new Map(archiveRecords.map(record=>[record.id,record]));
 byId('selection').addEventListener('keydown',event=>{
@@ -5875,6 +5919,16 @@ renderer.setAnimationLoop(time=>{
     controls.maxDistance=Infinity; // The terrain constraint below recomputes the limit for this pose.
     if(progress===1)flight=null;
   }
+  if(cityState.spin&&!flight&&!reducedMotion.matches&&
+      camera.position.distanceTo(controls.target)<24){
+    const step=cityState.lastSpin?Math.min(60,time-cityState.lastSpin):16;
+    const angle=step*.00006;
+    const dx=camera.position.x-controls.target.x;
+    const dz=camera.position.z-controls.target.z;
+    camera.position.x=controls.target.x+dx*Math.cos(angle)-dz*Math.sin(angle);
+    camera.position.z=controls.target.z+dx*Math.sin(angle)+dz*Math.cos(angle);
+  }
+  cityState.lastSpin=time;
   controls.update();
   keepGroundInView();
   if(time-lastStream>260){
@@ -5890,6 +5944,12 @@ renderer.setAnimationLoop(time=>{
     if(focusReplayAfterUnfold)byId('replay-opening').focus();
   }
   updateAtlasLabels();
+  if(cityState.pending){
+    if(!terrain);
+    else if(selectedPlace!==cityState.pending)cityState.pending=null;
+    else{const pending=cityState.pending;cityState.pending=null;enterCity(pending);}
+  }
+  updateCityScene(time);
   if(firstReveal){
     firstReveal=false;
     byId('reveal-places').disabled=reducedMotion.matches;
@@ -5897,6 +5957,791 @@ renderer.setAnimationLoop(time=>{
   }
   renderer.render(scene,camera);
 });
+
+const VISTA_WATER=new Set(['扬州','镇江','常州','苏州','湖州','杭州','绍兴','宁波','和县']);
+function vistaHash(text){let h=2166136261;for(const ch of String(text)){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function vistaRng(seed){let s=(seed>>>0)||0x9e3779b9;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+const vN=value=>Math.round(value*10)/10;
+/* ===== 城郭风物：点击州郡后的三维入城 ===== */
+const CITY_POLAR_MAX=Math.PI*.404;
+const CITY_COLOR={wall:"#a8a894",wallTop:"#8f9080",house:"#f1e8ce",roof:"#4b5b51",
+  timber:"#7d5334",pine:"#3f6754",pineDeep:"#2e5346",trunk:"#4a3826",hull:"#463728",
+  thatch:"#8a6f4a",sail:"#f7edcf",ripple:"#f9f3dd",mist:"#fffaf0",bird:"#38433b"};
+const cityState={group:null,record:null,pending:null,spin:false,last:0,lastSpin:0,saved:null,
+  timers:[],loose:[],tick:[]};
+
+const CITY_MATS=new Map();
+function cityMat(hex){
+  let material=CITY_MATS.get(hex);
+  if(!material){
+    material=new THREE.MeshBasicMaterial({vertexColors:true,color:new THREE.Color(hex)});
+    CITY_MATS.set(hex,material);
+  }
+  return material;
+}
+// 把假光照烘进顶点色，道具不需要额外灯光也能和地形同向受光。
+function cityShade(geometry,strength=.42){
+  const normals=geometry.attributes.normal;
+  if(!normals||geometry.attributes.color)return geometry;
+  const light=new THREE.Vector3(-.52,.8,.3).normalize();
+  const vector=new THREE.Vector3();
+  const colors=new Float32Array(normals.count*3);
+  for(let i=0;i<normals.count;i++){
+    vector.fromBufferAttribute(normals,i);
+    const value=Math.min(1.12,.6+strength*Math.max(0,vector.dot(light))+.12*Math.max(0,vector.y));
+    colors[i*3]=value;colors[i*3+1]=value;colors[i*3+2]=value;
+  }
+  geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));
+  return geometry;
+}
+const CITY_GEO=(()=>{
+  const roof=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1);
+  roof.rotateY(Math.PI/4);
+  const ring=new THREE.RingGeometry(.74,1,26);
+  ring.rotateX(-Math.PI/2);
+  const sail=new THREE.BufferGeometry();
+  sail.setAttribute("position",new THREE.Float32BufferAttribute([0,0,0,0,1,0,.9,-.03,0],3));
+  sail.setIndex([0,1,2]);
+  sail.computeVertexNormals();
+  const shapes={box:new THREE.BoxGeometry(1,1,1),roof,
+    cone:new THREE.ConeGeometry(1,1,7,1),
+    trunk:new THREE.CylinderGeometry(.42,.62,1,5),
+    post:new THREE.CylinderGeometry(.5,.5,1,5),
+    arch:new THREE.TorusGeometry(1,.1,4,16,Math.PI),
+    rail:new THREE.TorusGeometry(1.04,.02,3,18,Math.PI),
+    bridge:new THREE.TorusGeometry(1,.2,5,20,Math.PI),
+    bridgeRail:new THREE.TorusGeometry(1.02,.035,3,22,Math.PI),
+    blob:new THREE.SphereGeometry(1,7,5)};
+  for(const key in shapes)cityShade(shapes[key]);
+  shapes.ring=ring;
+  shapes.sail=sail;
+  return shapes;
+})();
+const CITY_SAIL_MAT=new THREE.MeshBasicMaterial({color:new THREE.Color(CITY_COLOR.sail),
+  side:THREE.DoubleSide});
+
+function cityMistTexture(){
+  if(cityState.mist)return cityState.mist;
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=128;
+  const context=canvas.getContext("2d");
+  const gradient=context.createRadialGradient(64,64,6,64,64,62);
+  gradient.addColorStop(0,"rgba(255,253,242,.92)");
+  gradient.addColorStop(.42,"rgba(252,248,234,.46)");
+  gradient.addColorStop(1,"rgba(250,246,232,0)");
+  context.fillStyle=gradient;
+  context.fillRect(0,0,128,128);
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  cityState.mist=texture;
+  return texture;
+}
+function cityBirdTexture(){
+  if(cityState.bird)return cityState.bird;
+  const canvas=document.createElement("canvas");
+  canvas.width=64;canvas.height=32;
+  const context=canvas.getContext("2d");
+  context.strokeStyle="rgba(255,255,255,.95)";
+  context.lineWidth=5;
+  context.lineCap="round";
+  context.beginPath();
+  context.moveTo(6,22);
+  context.quadraticCurveTo(20,6,32,16);
+  context.quadraticCurveTo(44,6,58,22);
+  context.stroke();
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  cityState.bird=texture;
+  return texture;
+}
+
+/* 城郭类型：按周边地形与水系判定，四类各有各的城形 */
+const CITY_KIND_LABEL={
+  water:"水乡泽国 · 舟楫往来",
+  coast:"海澨津渡 · 帆樯林立",
+  mountain:"山重水复 · 车马行旅",
+  plain:"平畴沃野 · 阡陌纵横"
+};
+const CITY_KIND_STYLE={
+  water:{wall:.42,pine:15,pineScale:[.55,.95],mist:5,mistOpacity:.34,field:2,
+    river:{width:.46,offset:2.4,bridges:2,boats:6,boat:[.85,1.2]},willow:12,
+    stairs:false,hillsidePagoda:false,seawall:false,salt:false,road:false},
+  coast:{wall:.44,pine:9,pineScale:[.5,.85],mist:5,mistOpacity:.3,field:0,
+    river:{width:.52,offset:2.6,bridges:1,boats:4,boat:[1.1,1.5]},willow:4,
+    stairs:false,hillsidePagoda:false,seawall:true,salt:true,road:false},
+  mountain:{wall:.38,pine:26,pineScale:[.68,1.12],mist:7,mistOpacity:.46,field:1,
+    river:null,willow:0,stairs:true,hillsidePagoda:true,seawall:false,salt:false,road:true},
+  plain:{wall:.46,pine:10,pineScale:[.55,.95],mist:3,mistOpacity:.24,field:12,
+    river:{width:.3,offset:2.6,bridges:1,boats:2,boat:[.8,1]},willow:7,
+    stairs:false,hillsidePagoda:false,seawall:false,salt:false,road:true}
+};
+function cityKind(record,origin){
+  let wet=0,sea=0,total=0,minHeight=Infinity,maxHeight=-Infinity;
+  for(const radius of [1.2,2.4,4.8,9,13]){
+    for(let i=0;i<10;i++){
+      const angle=i/10*Math.PI*2+radius;
+      const [lon,lat]=toGeo(origin.x+Math.cos(angle)*radius,origin.z+Math.sin(angle)*radius);
+      total++;
+      if(seaAt(lon,lat)){sea++;continue;}
+      if(maskAt(modernMask,lon,lat)>.42){wet++;continue;}
+      const height=heightAt(lon,lat)||0;
+      minHeight=Math.min(minHeight,height);
+      maxHeight=Math.max(maxHeight,height);
+    }
+  }
+  if(sea/Math.max(1,total)>.16)return "coast";
+  if(VISTA_WATER.has(record.modern||"")||wet/Math.max(1,total)>.34){
+    let farSea=0;
+    for(const radius of [14,18,22]){
+      for(let i=0;i<16;i++){
+        const angle=i/16*Math.PI*2;
+        const [lon,lat]=toGeo(origin.x+Math.cos(angle)*radius,origin.z+Math.sin(angle)*radius);
+        if(seaAt(lon,lat))farSea++;
+      }
+    }
+    return farSea>1?"coast":"water";
+  }
+  if(Number.isFinite(maxHeight)&&(maxHeight-minHeight>200||maxHeight>400))return "mountain";
+  return "plain";
+}
+
+function buildCityDiorama(record){
+  const rnd=vistaRng(vistaHash(record.id+"|"+record.name+"|city"));
+  const [longitude,latitude]=record.coordinates;
+  const origin=geoToWorld(longitude,latitude);
+  const root=new THREE.Group();
+  root.position.set(origin.x,0,origin.z);
+  const tick=[];
+  const kind=cityKind(record,origin);
+  const style=CITY_KIND_STYLE[kind];
+  const shadeOf=hex=>cityMat(hex);
+  // 每座城一套墙色瓦色，避免所有城一个色调
+  const tone=[
+    {roof:"#4b5b51",wall:"#a8a894"},
+    {roof:"#545a4c",wall:"#b3aa8d"},
+    {roof:"#3f4f4a",wall:"#9da295"},
+    {roof:"#5a5144",wall:"#a8a08f"}
+  ][Math.floor(rnd()*4)];
+  const C=Object.assign({},CITY_COLOR,{roof:tone.roof,wall:tone.wall});
+  const innerCity=kind==="water"?{x:(rnd()-.5)*.5,z:(rnd()-.5)*.5,half:.58}:null;
+  const add=(parent,geometry,material,x,y,z,sx,sy,sz,ry=0)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    mesh.scale.set(sx,sy,sz);
+    if(ry)mesh.rotation.y=ry;
+    parent.add(mesh);
+    return mesh;
+  };
+  const probe=(x,z)=>{
+    const [lon,lat]=toGeo(origin.x+x,origin.z+z);
+    const surface=Math.max(0,heightAt(lon,lat)||0)*V/1000;
+    const wet=seaAt(lon,lat)||maskAt(modernMask,lon,lat)>.42;
+    return {y:wet?surface+.02:surface,wet};
+  };
+  const baseY=probe(0,0).y;
+  const half=1.45;
+
+  // 进场方位：挑一个临水、地势低的来向
+  let viewAngle=0,best=Infinity,clearance=0;
+  for(let i=0;i<16;i++){
+    const angle=i/16*Math.PI*2;
+    const sample=probe(Math.cos(angle)*5.4,Math.sin(angle)*5.4);
+    const value=sample.y+(sample.wet?0:1.4);
+    if(value<best){
+      best=value;
+      viewAngle=angle;
+      clearance=Math.max(0,sample.y-baseY);
+    }
+  }
+
+  // 带状面：河道、官道、石阶共用
+  const ribbon=(points,width,color,lift,opacity=1)=>{
+    const curve=new THREE.CatmullRomCurve3(points);
+    const levelAt=(point,tangent)=>{
+      const wx=-tangent.z,wz=tangent.x;
+      let level=-Infinity;
+      for(const ratio of [-1,-.5,0,.5,1]){
+        level=Math.max(level,probe(point.x+wx*width*1.1*ratio,point.z+wz*width*1.1*ratio).y);
+      }
+      return level+lift;
+    };
+    const segments=72,positions=[],indices=[],colors=[];
+    const tint=new THREE.Color(color);
+    for(let i=0;i<=segments;i++){
+      const t=i/segments;
+      const point=curve.getPoint(t);
+      const tangent=curve.getTangent(t);
+      const wx=-tangent.z,wz=tangent.x;
+      const level=levelAt(point,tangent);
+      for(const side of [-1,1]){
+        positions.push(point.x+wx*width*side,level,point.z+wz*width*side);
+        colors.push(tint.r,tint.g,tint.b);
+      }
+      if(i){
+        const start=(i-1)*2;
+        indices.push(start,start+1,start+2,start+1,start+3,start+2);
+      }
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    geometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const material=new THREE.MeshBasicMaterial({vertexColors:true,transparent:opacity<1,
+      opacity,side:THREE.DoubleSide,depthWrite:opacity>=1});
+    cityState.loose.push(material);
+    root.add(new THREE.Mesh(geometry,material));
+    return {curve,levelAt};
+  };
+
+  const pine=(x,z,scale)=>{
+    const spot=probe(x,z);
+    if(spot.wet)return;
+    add(root,CITY_GEO.trunk,shadeOf(C.trunk),x,spot.y-.01+.11*scale,z,
+      .06*scale,.22*scale,.06*scale);
+    for(let layer=0;layer<3;layer++){
+      const spread=(.23-.05*layer)*scale;
+      add(root,CITY_GEO.cone,shadeOf(layer===2?C.pineDeep:C.pine),x,
+        spot.y-.01+(.19+layer*.14)*scale,z,spread,(.26-.02*layer)*scale,spread,layer*1.9);
+    }
+  };
+  const willow=(x,z,scale)=>{
+    const spot=probe(x,z);
+    if(spot.wet)return;
+    add(root,CITY_GEO.trunk,shadeOf(C.trunk),x,spot.y-.01+.09*scale,z,
+      .045*scale,.18*scale,.045*scale);
+    for(let i=0;i<3;i++){
+      const blob=add(root,CITY_GEO.blob,shadeOf("#6f8f5c"),x+(rnd()-.5)*.12*scale,
+        spot.y+(.2+i*.05)*scale,z+(rnd()-.5)*.12*scale,
+        .14*scale,.11*scale,.14*scale);
+      blob.rotation.y=rnd()*3;
+    }
+  };
+  const ripple=(x,y,z,size)=>{
+    const material=new THREE.MeshBasicMaterial({color:new THREE.Color(C.ripple),
+      transparent:true,opacity:.4,depthWrite:false});
+    cityState.loose.push(material);
+    const mesh=new THREE.Mesh(CITY_GEO.ring,material);
+    mesh.position.set(x,y+.05,z);
+    mesh.scale.set(size,1,size);
+    root.add(mesh);
+    const phase=rnd();
+    tick.push(time=>{
+      const k=((time*.0004)+phase)%1;
+      const scale=size*(.45+k*1.8);
+      mesh.scale.set(scale,1,scale);
+      material.opacity=.4*(1-k);
+    });
+  };
+  const boat=(x,y,z,ry,scale)=>{
+    const group=new THREE.Group();
+    group.position.set(x,y+.05,z);
+    group.rotation.y=ry;
+    root.add(group);
+    add(group,CITY_GEO.box,shadeOf(C.hull),0,.03*scale,0,.86*scale,.09*scale,.26*scale);
+    add(group,CITY_GEO.box,shadeOf(C.hull),.38*scale,.05*scale,0,.2*scale,.06*scale,.22*scale);
+    add(group,CITY_GEO.box,shadeOf(C.roof),-.14*scale,.12*scale,0,.22*scale,.09*scale,.17*scale);
+    add(group,CITY_GEO.post,shadeOf(C.timber),.1*scale,.3*scale,0,
+      .016*scale,.54*scale,.016*scale);
+    const sail=new THREE.Mesh(CITY_GEO.sail,CITY_SAIL_MAT);
+    sail.position.set(.09*scale,.32*scale,0);
+    sail.scale.set(.4*scale,.42*scale,.4*scale);
+    group.add(sail);
+    const phase=rnd()*Math.PI*2;
+    tick.push(time=>{
+      const t=time*.001;
+      group.position.y=y+.05+Math.sin(t*1.2+phase)*.012;
+      group.rotation.z=Math.sin(t*.85+phase)*.035;
+    });
+  };
+  const pagoda=(x,z,scale)=>{
+    const spot=probe(x,z);
+    if(spot.wet)return;
+    const group=new THREE.Group();
+    group.position.set(x,spot.y,z);
+    root.add(group);
+    add(group,CITY_GEO.box,shadeOf(C.wallTop),0,.025*scale,0,
+      .22*scale,.05*scale,.22*scale);
+    let height=.05*scale;
+    for(let floor=0;floor<5;floor++){
+      const size=(.17-floor*.022)*scale;
+      add(group,CITY_GEO.box,shadeOf(C.house),0,height+.07*scale,0,
+        size*.56,.12*scale,size*.56);
+      add(group,CITY_GEO.roof,shadeOf(C.roof),0,height+.145*scale,0,
+        size*1.5,.06*scale,size*1.5);
+      height+=.13*scale;
+    }
+    add(group,CITY_GEO.post,shadeOf(C.timber),0,height+.07*scale,0,
+      .016*scale,.12*scale,.016*scale);
+  };
+
+  // 城垣：山城城墙压得矮，水乡略薄
+  const wallHeight=style.wall,wallThick=kind==="mountain"?.11:.12,span=half*2+wallThick;
+  for(const side of [-1,1]){
+    for(let i=0;i<6;i++){
+      const along=-half+span*(i+.5)/6;
+      const segment=span/6+wallThick*.8;
+      const north=probe(along,side*half);
+      add(root,CITY_GEO.box,shadeOf(C.wall),along,north.y+wallHeight/2-.07,side*half,
+        segment,wallHeight+.14,wallThick);
+      add(root,CITY_GEO.box,shadeOf(C.wallTop),along,north.y+wallHeight+.02,side*half,
+        segment,wallHeight*.2,wallThick*1.5);
+      const east=probe(side*half,along);
+      add(root,CITY_GEO.box,shadeOf(C.wall),side*half,east.y+wallHeight/2-.07,along,
+        wallThick,wallHeight+.14,segment);
+      add(root,CITY_GEO.box,shadeOf(C.wallTop),side*half,east.y+wallHeight+.02,along,
+        wallThick*1.5,wallHeight*.2,segment);
+    }
+  }
+  const gateFaces=kind==="mountain"?[0,Math.PI]:[0,Math.PI/2,Math.PI,Math.PI*1.5];
+  for(const angle of gateFaces){
+    const gx=Math.sin(angle)*half,gz=Math.cos(angle)*half;
+    const foot=probe(gx,gz).y;
+    add(root,CITY_GEO.box,shadeOf(C.wallTop),gx,foot+wallHeight+.16,gz,.82,.3,.24,angle);
+    add(root,CITY_GEO.roof,shadeOf(C.roof),gx,foot+wallHeight+.46,gz,1,.28,.42,angle);
+    add(root,CITY_GEO.box,shadeOf(C.hull),gx,foot+wallHeight*.34,gz,.22,wallHeight*.64,.07,angle);
+  }
+  // 水乡大城多一圈子城与鼓楼
+  if(innerCity){
+    for(const side of [-1,1]){
+      const wallX=probe(innerCity.x+side*innerCity.half,innerCity.z);
+      add(root,CITY_GEO.box,shadeOf(C.wall),innerCity.x+side*innerCity.half,
+        wallX.y+wallHeight*.5,innerCity.z,.09,wallHeight,innerCity.half*2+.09);
+      const wallZ=probe(innerCity.x,innerCity.z+side*innerCity.half);
+      add(root,CITY_GEO.box,shadeOf(C.wall),innerCity.x,wallZ.y+wallHeight*.5,
+        innerCity.z+side*innerCity.half,innerCity.half*2+.09,wallHeight,.09);
+    }
+    const drum=probe(innerCity.x,innerCity.z);
+    add(root,CITY_GEO.box,shadeOf(C.house),innerCity.x,drum.y+wallHeight+.1,innerCity.z,
+      .42,.28,.34);
+    add(root,CITY_GEO.roof,shadeOf(C.roof),innerCity.x,drum.y+wallHeight+.33,innerCity.z,
+      .58,.26,.5);
+  }
+
+  // 里坊：屋舍成行；水乡沿水更密，山城更疏
+  const pagodaX=(rnd()-.5)*.6,pagodaZ=(rnd()-.5)*.6;
+  const columns=kind==="mountain"?4:5;
+  for(let gx=0;gx<columns;gx++){
+    for(let gz=0;gz<columns;gz++){
+      const step=(columns===5)?.52:.68;
+      const x=-(columns-1)*step/2+gx*step+(rnd()-.5)*.1;
+      const z=-(columns-1)*step/2+gz*step+(rnd()-.5)*.1;
+      const spot=probe(x,z);
+      if(spot.wet)continue;
+      if(Math.hypot(x-pagodaX,z-pagodaZ)<.36)continue;
+      if(innerCity&&Math.abs(x-innerCity.x)<innerCity.half+.14&&
+        Math.abs(z-innerCity.z)<innerCity.half+.14)continue;
+      const w=.15+rnd()*.07,d=.14+rnd()*.05,h=w*1.05+.05,ry=(rnd()-.5)*.2;
+      add(root,CITY_GEO.box,shadeOf(C.house),x,spot.y+h/2-.01,z,w,h,d,ry);
+      add(root,CITY_GEO.roof,shadeOf(C.roof),x,spot.y+h+.01,z,w*1.2,h*.46,d*1.24,ry);
+    }
+  }
+  if(style.hillsidePagoda){
+    // 山城：塔立在城外山腰
+    let hill=null;
+    for(let i=0;i<60;i++){
+      const angle=rnd()*Math.PI*2,radius=1.9+rnd()*1.9;
+      const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+      const spot=probe(x,z);
+      if(spot.wet)continue;
+      if(!hill||spot.y>hill.y)hill={x,z,y:spot.y};
+    }
+    if(hill){
+      pagoda(hill.x,hill.z,1.35);
+      ribbon([new THREE.Vector3(0,half),new THREE.Vector3(hill.x*.45,hill.z*.45),
+        new THREE.Vector3(hill.x,hill.z)],.1,"#a89e88",.05);
+    }
+  }else{
+    pagoda(pagodaX,pagodaZ,1);
+  }
+
+  // 松林
+  for(let i=0;i<style.pine;i++){
+    const angle=rnd()*Math.PI*2,radius=half+.35+rnd()*1.25;
+    pine(Math.cos(angle)*radius,Math.sin(angle)*radius,
+      style.pineScale[0]+rnd()*(style.pineScale[1]-style.pineScale[0]));
+  }
+  // 山城：山脚一片竹
+  if(kind==="mountain"){
+    for(let i=0;i<14;i++){
+      const angle=rnd()*Math.PI*2,radius=half+.4+rnd()*1.1;
+      const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+      const spot=probe(x,z);
+      if(spot.wet)continue;
+      const scale=.85+rnd()*.5;
+      add(root,CITY_GEO.post,shadeOf("#5e7d54"),x,spot.y+.34*scale,z,
+        .02*scale,.68*scale,.02*scale);
+      add(root,CITY_GEO.cone,shadeOf("#7a9668"),x,spot.y+.44*scale,z,
+        .11*scale,.26*scale,.11*scale);
+      add(root,CITY_GEO.cone,shadeOf("#6b8a5c"),x,spot.y+.64*scale,z,
+        .13*scale,.3*scale,.13*scale);
+    }
+  }
+  // 柳：只在水边
+  for(let i=0;i<style.willow;i++){
+    const angle=rnd()*Math.PI*2,radius=half+.3+rnd()*1.1;
+    willow(Math.cos(angle)*radius,Math.sin(angle)*radius,.8+rnd()*.5);
+  }
+
+  // 田畴：平原最多，水乡是水田
+  const landColors=kind==="water"
+    ?["#a9c1b4","#b8c9b0","#9dbba9"]
+    :["#8fa066","#a8b27c","#7d9257","#b0ad7f"];
+  for(let i=0;i<style.field;i++){
+    const angle=rnd()*Math.PI*2,radius=1.9+rnd()*1.4;
+    const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+    const spot=probe(x,z);
+    if(spot.wet&&kind!=="water")continue;
+    add(root,CITY_GEO.box,shadeOf(landColors[Math.floor(rnd()*landColors.length)]),
+      x,spot.y+.012,z,.32+rnd()*.45,.03,.28+rnd()*.4,rnd()*1.6);
+  }
+
+  // 江湖水道
+  if(style.river){
+    const along=viewAngle+Math.PI/2;
+    const dx=Math.cos(along),dz=Math.sin(along);
+    const nx=Math.cos(viewAngle),nz=Math.sin(viewAngle);
+    const offset=style.river.offset;
+    const points=[];
+    for(let i=0;i<5;i++){
+      const t=(i/4-.5)*2;
+      const sway=Math.sin(t*1.9+viewAngle)*(.26+rnd()*.08);
+      points.push(new THREE.Vector3(dx*t*3.8+nx*(offset+sway),0,dz*t*3.8+nz*(offset+sway)));
+    }
+    const water=ribbon(points,style.river.width,"#9cb6a6",.1,.95);
+    for(let i=0;i<style.river.boats;i++){
+      const t=(i+.6)/(style.river.boats+.2);
+      const point=water.curve.getPoint(t);
+      const tangent=water.curve.getTangent(t);
+      const level=water.levelAt(point,tangent);
+      boat(point.x,level-.05,point.z,-Math.atan2(tangent.z,tangent.x),
+        style.river.boat[0]+rnd()*(style.river.boat[1]-style.river.boat[0]));
+      ripple(point.x,level-.02,point.z,.16);
+    }
+    for(let i=0;i<style.river.bridges;i++){
+      const t=style.river.bridges===1?.5:.34+i*.32;
+      const point=water.curve.getPoint(t);
+      const tangent=water.curve.getTangent(t);
+      const group=new THREE.Group();
+      group.position.set(point.x,water.levelAt(point,tangent)-.04,point.z);
+      group.rotation.y=Math.atan2(-tangent.x,-tangent.z);
+      root.add(group);
+      const archRadius=style.river.width*1.18;
+      add(group,CITY_GEO.bridge,shadeOf(C.wall),0,0,0,
+        archRadius,archRadius,archRadius);
+      for(const side of [-.13,.13]){
+        add(group,CITY_GEO.bridgeRail,shadeOf(C.wallTop),0,0,side,
+          archRadius,archRadius,archRadius);
+      }
+      for(const side of [-1,1]){
+        add(group,CITY_GEO.box,shadeOf(C.wall),side*archRadius,-.03,0,.3,.22,.46);
+      }
+      for(let slab=0;slab<9;slab++){
+        const angle=Math.PI*(slab+.5)/9;
+        const mesh=new THREE.Mesh(CITY_GEO.box,shadeOf(C.house));
+        mesh.position.set(Math.cos(angle)*archRadius,Math.sin(angle)*archRadius,0);
+        mesh.scale.set(.19,.05,.3);
+        mesh.rotation.z=angle-Math.PI/2;
+        group.add(mesh);
+      }
+    }
+    // 临水亭
+    const t=.72;
+    const point=water.curve.getPoint(t);
+    const x=point.x+nx*.8,z=point.z+nz*.8;
+    const spot=probe(x,z);
+    if(!spot.wet){
+      const group=new THREE.Group();
+      group.position.set(x,spot.y,z);
+      group.rotation.y=rnd()*1.6;
+      root.add(group);
+      add(group,CITY_GEO.box,shadeOf(C.wallTop),0,.02,0,.46,.04,.46);
+      for(const [px,pz] of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]]){
+        add(group,CITY_GEO.post,shadeOf(C.timber),px,.18,pz,.022,.28,.022);
+      }
+      add(group,CITY_GEO.roof,shadeOf(C.roof),0,.4,0,.52,.22,.52);
+    }
+  }
+
+  // 海塘与盐田：滨海城市独有
+  if(style.seawall){
+    let seaAngle=viewAngle,most=0;
+    for(let i=0;i<16;i++){
+      const angle=i/16*Math.PI*2;
+      let hits=0;
+      for(const radius of [2,3,4,5]){
+        const [lon,lat]=toGeo(origin.x+Math.cos(angle)*radius,origin.z+Math.sin(angle)*radius);
+        if(seaAt(lon,lat))hits++;
+      }
+      if(hits>most){most=hits;seaAngle=angle;}
+    }
+    const dx=Math.cos(seaAngle),dz=Math.sin(seaAngle);
+    const along=-dz,alongZ=dx;
+    const foot=probe(dx*2.1,dz*2.1);
+    add(root,CITY_GEO.box,shadeOf(C.wallTop),dx*2.1,foot.y+.09,dz*2.1,
+      4.2,.18,.24,-seaAngle);
+    for(let i=0;i<8;i++){
+      const band=(i/7-.5)*3.4;
+      const out=1.55;
+      const x=dx*out+along*band,z=dz*out+alongZ*band;
+      const spot=probe(x,z);
+      if(spot.y<.001)continue;
+      add(root,CITY_GEO.box,shadeOf("#d6d5c2"),x,spot.y+.014,z,
+        .5,.02,.22,-seaAngle);
+    }
+  }
+
+  // 官道：平原与山城各有一条出城大道
+  if(style.road){
+    const heading=viewAngle+Math.PI;
+    const points=[];
+    for(let i=0;i<4;i++){
+      const t=i/3;
+      const bend=Math.sin(t*2.1+heading)*.3*t;
+      points.push(new THREE.Vector3(
+        Math.cos(heading)*t*3+Math.cos(heading+Math.PI/2)*bend,
+        0,
+        Math.sin(heading)*t*3+Math.sin(heading+Math.PI/2)*bend));
+    }
+    ribbon(points,.16,kind==="mountain"?"#b8b2a0":"#c2ad7e",.035);
+  }
+
+  // 云雾
+  for(let i=0;i<style.mist;i++){
+    const angle=rnd()*Math.PI*2,radius=1.1+rnd()*1.9;
+    const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+    const material=new THREE.SpriteMaterial({map:cityMistTexture(),
+      color:new THREE.Color(C.mist),transparent:true,
+      opacity:style.mistOpacity,depthWrite:false});
+    cityState.loose.push(material);
+    const sprite=new THREE.Sprite(material);
+    const size=1.5+rnd()*1.2;
+    sprite.scale.set(size,size*.42,1);
+    sprite.position.set(x,baseY+.3+rnd()*.85,z);
+    root.add(sprite);
+    const phase=rnd()*6.28,sway=.1+rnd()*.12;
+    tick.push(time=>{
+      const t=time*.001;
+      sprite.position.x=x+Math.sin(t*.09+phase)*sway;
+      sprite.position.z=z+Math.cos(t*.07+phase)*sway*.6;
+      material.opacity=style.mistOpacity*.72+style.mistOpacity*.35*Math.sin(t*.13+phase);
+    });
+  }
+  // 飞鸟
+  for(let i=0;i<5;i++){
+    const material=new THREE.SpriteMaterial({map:cityBirdTexture(),
+      color:new THREE.Color(C.bird),transparent:true,opacity:.72,depthWrite:false});
+    cityState.loose.push(material);
+    const sprite=new THREE.Sprite(material);
+    sprite.scale.set(.17,.1,1);
+    root.add(sprite);
+    const phase=rnd()*6.28,speed=.1+rnd()*.08,radius=1.3+rnd()*1.1;
+    const height=baseY+.9+rnd()*.6;
+    tick.push(time=>{
+      const t=time*.001*speed+phase;
+      sprite.position.set(Math.cos(t)*radius,height+Math.sin(t*2.1)*.05,Math.sin(t)*radius);
+    });
+  }
+  return {group:root,tick,viewAngle,clearance,kind};
+}
+function cityOffset(radius,degrees,angle){
+  const phi=THREE.MathUtils.degToRad(degrees);
+  return new THREE.Vector3(
+    Math.cos(angle)*Math.sin(phi)*radius,
+    Math.cos(phi)*radius,
+    Math.sin(angle)*Math.sin(phi)*radius);
+}
+function clearCityTimers(){
+  for(const id of cityState.timers)clearTimeout(id);
+  cityState.timers.length=0;
+}
+function disposeCityDiorama(){
+  if(cityState.group){
+    scene.remove(cityState.group);
+    cityState.group=null;
+  }
+  for(const item of cityState.loose)item.dispose();
+  cityState.loose.length=0;
+  cityState.tick.length=0;
+  cityState.last=0;
+}
+function showCityPlate(record,kind){
+  const plate=byId("city-plate");
+  if(!plate)return;
+  plate.querySelector(".plate-name").textContent=record.name;
+  plate.querySelector(".plate-meta").textContent=archiveDate(record)+" · "+
+    (CITY_KIND_LABEL[kind]||CITY_KIND_LABEL.plain);
+  plate.hidden=false;
+  plate.style.animation="none";
+  void plate.offsetWidth;
+  plate.style.animation="";
+}
+function hideCityPlate(){
+  const plate=byId("city-plate");
+  if(plate)plate.hidden=true;
+}
+function enterCity(record){
+  if(!terrain||!record?.coordinates)return;
+  if(cityState.record===record&&cityState.group)return;
+  disposeCityDiorama();
+  if(!cityState.saved){
+    cityState.saved={target:controls.target.clone(),position:camera.position.clone()};
+  }
+  const diorama=buildCityDiorama(record);
+  cityState.group=diorama.group;
+  cityState.tick=diorama.tick;
+  cityState.last=0;
+  cityState.record=record;
+  scene.add(cityState.group);
+  showCityPlate(record,diorama.kind);
+  atlasMap.classList.add("is-city");
+  controls.maxPolarAngle=CITY_POLAR_MAX;
+  const focus=geoToWorld(...record.coordinates);
+  // 视线中心略偏右，让城郭与河道落在档案卡左侧的画面里
+  focus.x+=Math.sin(diorama.viewAngle)*.6;
+  focus.z-=Math.cos(diorama.viewAngle)*.6;
+  const wide=diorama.kind==="water"||diorama.kind==="coast";
+  const near=cityOffset(wide?9.4:8,wide?52:57,diorama.viewAngle);
+  near.y=Math.max(near.y,diorama.clearance+.7);
+  const far=cityOffset(wide?15.5:13.5,48,diorama.viewAngle);
+  far.y=Math.max(far.y,diorama.clearance+1.6);
+  clearCityTimers();
+  cityState.spin=false;
+  if(reducedMotion.matches){
+    controls.target.copy(focus);
+    camera.position.copy(focus).add(near);
+    controls.update();
+    keepGroundInView();
+    return;
+  }
+  fly(focus,far,760);
+  cityState.timers.push(setTimeout(()=>{
+    if(cityState.record!==record)return;
+    fly(focus,near,1500);
+  },700));
+  cityState.timers.push(setTimeout(()=>{
+    if(cityState.record!==record)return;
+    cityState.spin=true;
+    cityState.lastSpin=0;
+  },2220));
+}
+function leaveCity(){
+  const wasOpen=!!cityState.group||!!cityState.record;
+  clearCityTimers();
+  cityState.spin=false;
+  cityState.record=null;
+  cityState.pending=null;
+  disposeCityDiorama();
+  hideCityPlate();
+  atlasMap.classList.remove("is-city");
+  const saved=cityState.saved;
+  cityState.saved=null;
+  if(!wasOpen)return;
+  if(saved){
+    if(reducedMotion.matches){
+      controls.target.copy(saved.target);
+      camera.position.copy(saved.position);
+      controls.update();
+      keepGroundInView();
+    }else{
+      fly(saved.target,saved.position.clone().sub(saved.target),1150);
+    }
+  }
+  cityState.timers.push(setTimeout(()=>{
+    controls.maxPolarAngle=Math.PI/3;
+  },1250));
+}
+function updateCityScene(time){
+  const ticks=cityState.tick;
+  if(!ticks.length||reducedMotion.matches)return;
+  for(const tick of ticks)tick(time);
+}
+
+/* ===== 人物行迹：舟船与车马 ===== */
+var journeyTrail=[];
+function journeyElevation(record){
+  if(!record?.coordinates)return 0;
+  const height=heightAt(record.coordinates[0],record.coordinates[1]);
+  return Number.isFinite(height)?height:0;
+}
+// 地名可能是“苏州黄泗浦一带”这类写法，按包含关系判断是否水乡
+function journeyWater(name){
+  if(!name)return false;
+  for(const city of VISTA_WATER)if(name.includes(city))return true;
+  return false;
+}
+// 只有两头都落在水乡水网里才走水路，其余一律车马陆行
+function journeyLegMode(from,to){
+  const a=(from?.modern||from?.name)||'',b=(to?.modern||to?.name)||'';
+  if(journeyWater(a)&&journeyWater(b)){
+    const lowest=Math.min(journeyElevation(from),journeyElevation(to));
+    if(lowest<=30)return 'boat';
+  }
+  return 'cart';
+}
+function updateJourneyVehicle(point,heading,stops,visited){
+  if(!Array.isArray(journeyTrail))journeyTrail=[];
+  const vehicle=byId('journey-vehicle');
+  if(!vehicle)return;
+  const wake=byId('journey-wake');
+  if(!point){
+    vehicle.classList.remove('is-live');
+    wake.setAttribute('d','');
+    journeyTrail=[];
+    return;
+  }
+  const count=Math.max(1,Math.min(visited,stops.length));
+  const to=stops[count-1],from=stops[Math.max(0,count-2)];
+  const mode=journeyLegMode(from,to);
+  vehicle.classList.add('is-live');
+  vehicle.classList.toggle('mode-cart',mode==='cart');
+  vehicle.setAttribute('transform',`translate(${vN(point.x)} ${vN(point.y)})`);
+  const facing=vehicle.querySelector('.v-facing');
+  const flip=heading!=null&&Math.abs(heading)>Math.PI/2?-1:1;
+  let tilt=0;
+  if(heading!=null){
+    const angle=flip===1?heading:heading-Math.PI;
+    tilt=Math.max(-9,Math.min(9,angle*180/Math.PI*.16));
+  }
+  facing.setAttribute('transform',`scale(${flip} 1) rotate(${vN(tilt)})`);
+  byId('journey-vehicle-mode').textContent=mode==='cart'?'车行':'舟行';
+  const last=journeyTrail[journeyTrail.length-1];
+  if(last&&Math.hypot(point.x-last.x,point.y-last.y)>90)journeyTrail=[];
+  if(!last||Math.hypot(point.x-last.x,point.y-last.y)>6)journeyTrail.push({x:point.x,y:point.y});
+  while(journeyTrail.length>22)journeyTrail.shift();
+  if(journeyTrail.length>3){
+    let d=`M${vN(journeyTrail[0].x)} ${vN(journeyTrail[0].y)}`;
+    for(let i=1;i<journeyTrail.length;i++)d+=`L${vN(journeyTrail[i].x)} ${vN(journeyTrail[i].y)}`;
+    wake.setAttribute('d',d);
+    wake.style.opacity=mode==='cart'?'.3':'.5';
+    wake.style.stroke=mode==='cart'?'#e9dcc0':'#fbf1d4';
+    wake.style.strokeWidth=mode==='cart'?'4':'5';
+  }else wake.setAttribute('d','');
+}
+
+/* 预览：地址栏加 #city=润州 或 #journey=钱镠 */
+try{
+  const params=new URLSearchParams(location.search.replace(/^\?/,''));
+  for(const [key,value] of new URLSearchParams(location.hash.replace(/^#/,'')))params.set(key,value);
+  const city=params.get('city');
+  const person=params.get('journey');
+  if(city||person){
+    document.getElementById('skip-opening')?.click();
+    if(city){
+      const record=archiveRecords.find(item=>item.layer==='boundaries'&&item.name===city);
+      if(record){
+        setYear(record.start);openArchive(record,false);
+        cityState.pending=record;
+      }
+    }
+    if(person){
+      journeyPerson=person;
+      activeCategory='people';
+      renderExplorer();
+      startJourney();
+    }
+  }
+}catch(error){console.warn(error);}
 
 try{
   loadWater().catch(console.warn);
@@ -5921,6 +6766,7 @@ try{
   $.textContent="地形加载失败，请检查网络后刷新："+error.message;
   console.error(error);
 }
+
 </script>
 </body>
 </html>
