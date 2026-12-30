@@ -3991,6 +3991,8 @@ void main() {
 #city-plate{position:fixed;left:50%;bottom:clamp(52px,8vh,96px);transform:translateX(-50%);z-index:19;display:flex;align-items:center;gap:14px;padding:9px 22px 10px;color:#f7edd4;background:linear-gradient(180deg,#1b2a22e6,#0f1c16f0);border:1px solid #d8c28f5c;border-radius:2px;box-shadow:0 16px 44px #05100c73,inset 0 0 0 3px #efe4c31f;pointer-events:none;animation:city-plate-in .85s cubic-bezier(.2,.8,.2,1) both}
 #city-plate[hidden]{display:none}
 #city-plate .plate-name{font:22px/1 var(--atlas-type);letter-spacing:.34em;text-indent:.34em}
+#city-plate.is-event{padding:8px 18px 9px;gap:11px}
+#city-plate.is-event .plate-name{font:16px/1.35 var(--atlas-type);letter-spacing:.14em;text-indent:.14em;max-width:min(66vw,460px);white-space:normal}
 #city-plate .plate-sep{width:1px;height:20px;background:#d8c28f4d}
 #city-plate .plate-meta{font:10px/1.6 var(--atlas-type);letter-spacing:.24em;color:#e8d9b3b3}
 @keyframes city-plate-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -4016,6 +4018,132 @@ void main() {
   #journey-vehicle .v-bob,#journey-vehicle .v-sail,#journey-vehicle .v-wheel,#journey-wake{animation:none}
 }
 </style>
+<style>
+/* ===== 卷首：导言、游览线索 ===== */
+.preface{margin:2px 0 10px;border:1px solid #cbb98a;border-radius:4px;background:#f7f1e0;box-shadow:inset 0 0 0 3px #efe5c9}
+.preface-toggle{display:flex;align-items:flex-start;gap:7px;width:100%;padding:9px 10px;text-align:left;font:inherit;color:#342821;background:none;border:0;cursor:pointer}
+.preface-toggle:is(:hover,:focus-visible){background:#f2e9cf}
+.preface-kicker{flex:none;font-size:9px;letter-spacing:.14em;color:#fdf3d8;background:#a34c36;border-radius:2px;padding:2px 3px;margin-top:1px;writing-mode:vertical-rl;line-height:1.1}
+.preface-heading{flex:1;font-size:12.5px;line-height:1.5;font-weight:600;letter-spacing:.02em}
+.preface-caret{flex:none;font-size:9px;color:#8d946f;margin-top:3px;transition:transform .22s}
+.preface[data-open="true"] .preface-caret{transform:rotate(180deg)}
+.preface-body{padding:0 11px 11px;font-size:12px;line-height:1.9;color:#3d3227}
+.preface-body h3{margin:13px 0 4px;font-size:11.5px;font-weight:600;color:#803e2d;letter-spacing:.08em}
+.preface-body h3:first-child{margin-top:4px}
+.preface-body p{margin:0 0 8px}
+.preface-body em{font-style:normal;color:#6b4a2c;background:#efe3c4;border-radius:2px;padding:0 2px}
+.preface-quote{margin:0 0 8px;padding-left:8px;border-left:2px solid #cbb98a;font-size:11.5px;line-height:1.85;color:#5a4a34}
+.preface-quote cite{display:block;font-style:normal;font-size:10.5px;color:#8b7a5d;margin-top:2px}
+.preface-src{font-size:10.5px;line-height:1.75;color:#8b7a5d;border-top:1px dashed #d6c6a1;padding-top:6px;margin-top:8px}
+.route{margin:8px 0 0;border-top:1px dashed #d6c6a1;padding-top:7px}
+.route-toggle{display:flex;align-items:flex-start;gap:6px;width:100%;padding:0;background:none;border:0;font:inherit;font-size:12px;color:#30463b;text-align:left;cursor:pointer}
+.route-toggle:is(:hover,:focus-visible){color:#a34c36}
+.route-index{flex:none;display:grid;place-items:center;width:15px;height:15px;margin-top:2px;border:1px solid #c08e6a;border-radius:50%;font-size:9px;color:#a34c36}
+.route-title{flex:1;line-height:1.55;letter-spacing:.02em}
+.route[data-open="true"] .route-title{color:#803e2d;font-weight:600}
+.route-lead{margin:5px 0 2px;font-size:11px;line-height:1.8;color:#6a5c47}
+.route-stops{margin:4px 0 0;padding:0 0 0 21px;list-style:none}
+.route-stop{display:block;width:100%;padding:5px 0;background:none;border:0;border-bottom:1px dotted #ddd0b2;text-align:left;font:inherit;cursor:pointer}
+.route-stop:is(:hover,:focus-visible){background:#f0e6cb}
+.stop-head{display:flex;align-items:baseline;gap:5px}
+.stop-year{flex:none;font-size:9.5px;letter-spacing:.06em;color:#a34c36}
+.stop-name{font-size:12px;color:#342821;line-height:1.5}
+.route-stop .stop-note{display:block;margin-top:2px;font-size:11px;line-height:1.75;color:#6a5c47}
+.dossier-open{display:block;width:100%;margin-top:10px;padding:7px;font:inherit;font-size:11.5px;color:#fdf3d8;background:#4c7060;border:1px solid #3a5a4c;border-radius:3px;cursor:pointer;letter-spacing:.06em}
+.dossier-open:is(:hover,:focus-visible){background:#a34c36;border-color:#8a3c2b}
+.map-tools #open-dossier{width:auto;padding-inline:8px;font-size:12px;white-space:nowrap}
+
+/* ===== 图说：数据面板 ===== */
+.dossier{position:fixed;right:72px;bottom:72px;z-index:12;width:min(520px,calc(100vw - 128px));max-height:78dvh;overflow:auto;padding:12px 14px 16px;border:1px solid #b9a879;border-radius:8px;background:#f7f1e0;box-shadow:0 12px 32px #253c2d3d,inset 0 0 0 4px #e4d8b77a;font-family:var(--atlas-type);color:#342821}
+.dossier[hidden]{display:none}
+.dossier-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d6c6a1;padding-bottom:8px;margin-bottom:8px}
+.dossier-head strong{font-size:12.5px;letter-spacing:.1em;color:#803e2d;flex:none}
+.dossier-tabs{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+.dossier-tab{font:inherit;font-size:11px;padding:3px 7px;background:none;border:1px solid transparent;border-radius:3px;color:#5a5340;cursor:pointer}
+.dossier-tab:is(:hover,:focus-visible){background:#efe3c4}
+.dossier-tab[aria-selected="true"]{background:#a34c36;border-color:#8a3c2b;color:#fdf3d8}
+#dossier-close{flex:none;width:22px;height:22px;font:inherit;font-size:14px;line-height:1;color:#6a5c47;background:none;border:1px solid #cbb98a;border-radius:50%;cursor:pointer}
+#dossier-close:is(:hover,:focus-visible){background:#a34c36;color:#fdf3d8}
+.dossier-lead{font-size:11.5px;line-height:1.85;color:#4a3f30;margin:0 0 8px}
+.dossier-legend{display:flex;gap:12px;font-size:10.5px;color:#6a5c47;margin:0 0 6px}
+.dossier-legend i{display:inline-block;width:9px;height:9px;border-radius:1px;margin-right:4px;vertical-align:-1px}
+.dossier svg{display:block;width:100%;height:auto}
+.chart-note{margin:7px 0 0;font-size:10.5px;line-height:1.8;color:#6a5c47}
+.chart-src{margin:8px 0 0;padding-top:6px;border-top:1px dashed #d6c6a1;font-size:10px;line-height:1.75;color:#8b7a5d}
+.chart-src a{color:#8a4a30}
+.tribute{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.7}
+.tribute th{text-align:left;font-weight:600;color:#803e2d;border-bottom:1px solid #cbb98a;padding:3px 4px}
+.tribute td{border-bottom:1px dotted #ddd0b2;padding:4px;vertical-align:top;color:#4a3f30}
+.tribute td:first-child{white-space:nowrap;color:#342821;font-weight:600}
+.tribute td:last-child{color:#8b7a5d}
+.dossier-stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.dossier-stat{flex:1 1 84px;padding:6px 7px;background:#efe3c4;border-radius:3px}
+.dossier-stat b{display:block;font-size:15px;color:#a34c36;letter-spacing:.02em}
+.dossier-stat span{font-size:10px;color:#6a5c47}
+@media(max-width:1000px){.dossier{right:16px;bottom:64px;width:min(480px,calc(100vw - 90px));max-height:64dvh}}
+@media(max-width:480px){.dossier{left:12px;right:12px;width:auto;max-height:60dvh;padding:10px}.dossier-head strong{display:none}}
+</style>
+<style>
+/* ===== 地物层：山川、湖泽、水道、驿路 ===== */
+#feature-lines{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .4s}
+#feature-lines path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#feature-lines .canal-casing{stroke:#f6eed6;stroke-width:5;opacity:.5}
+#feature-lines .canal{stroke:#3f6b78;stroke-width:2.1;opacity:.78}
+#feature-lines .road{stroke:#8a5a34;stroke-width:1.6;stroke-dasharray:1 5;opacity:.8}
+#feature-labels{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity .4s}
+.feature-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;font-family:var(--atlas-type);opacity:.92}
+.feature-mountain{color:#3c5a43;font-size:11.5px;letter-spacing:.2em;padding-left:.2em;text-shadow:0 0 2px #f6edcf,0 0 3px #f6edcf,1px 0 #f6edcf,-1px 0 #f6edcf,0 1px #f6edcf,0 -1px #f6edcf}
+.feature-mountain:before{content:"▲";font-size:6px;vertical-align:2px;margin-right:3px;letter-spacing:0;opacity:.75}
+.feature-lake{color:#2f5c66;font-size:11px;letter-spacing:.3em;padding-left:.3em;text-shadow:0 0 3px #f2ead2,0 0 4px #f2ead2}
+.feature-water{color:#2f5c66;font-size:10.5px;letter-spacing:.18em;padding-left:.18em;text-shadow:0 0 3px #f2ead2,0 0 4px #f2ead2}
+.feature-route{color:#7a4b2c;font-size:10px;letter-spacing:.14em;background:#f6edd6d9;border:1px solid #cdb88d;border-radius:2px;padding:1px 4px}
+#atlas-map.is-city #feature-labels,#atlas-map.is-city #feature-lines{opacity:0;visibility:hidden}
+.feature-toggles{display:flex;gap:4px;margin:9px 0 3px;flex-wrap:wrap;align-items:center}
+.feature-caption{font:10px var(--atlas-type);letter-spacing:.14em;color:#8b7a5d;margin-right:2px}
+.feature-toggle{font:inherit;font-size:10.5px;padding:2px 8px;border:1px solid #cbb98a;border-radius:10px;background:#f2e9cf;color:#5a5340;cursor:pointer}
+.feature-toggle[aria-pressed="true"]{background:#4c7060;border-color:#3a5a4c;color:#f6efdb}
+.feature-toggle:is(:hover,:focus-visible){border-color:#a34c36;color:#803e2d}
+.feature-toggle[aria-pressed="true"]:is(:hover,:focus-visible){color:#fdf3d8}
+</style>
+<style>
+/* ===== 州城图版：青绿版画 ===== */
+.plate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.plate-card{display:block;padding:0;border:1px solid #cbb98a;border-radius:3px;background:#f6efd9;cursor:pointer;overflow:hidden;text-align:left;font:inherit}
+.plate-card:is(:hover,:focus-visible){border-color:#a34c36;box-shadow:0 0 0 2px #a34c3622}
+.plate-card svg{display:block;width:100%;height:auto}
+.plate-card b{display:block;padding:3px 6px;font:10.5px var(--atlas-type);font-weight:600;color:#5a4a34;letter-spacing:.1em;border-top:1px solid #e2d5b4}
+.plate-banner{margin:-6px -8px 10px;border-bottom:1px solid #cbb98a;overflow:hidden;background:#f6efd9}
+.plate-banner svg{display:block;width:100%;height:auto}
+.plate-caption{display:block;padding:3px 8px 4px;font:9.5px var(--atlas-type);color:#8b7a5d;letter-spacing:.08em}
+</style>
+<style>
+/* ===== 事件动效与专题介绍 ===== */
+#event-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+#event-fx .fx{animation:fx-fade 2400ms ease-out forwards}
+#event-fx .fx-ring{fill:none;stroke:#a34c36;stroke-width:1.6;transform-box:fill-box;transform-origin:center;
+  animation:fx-ring 2000ms cubic-bezier(.2,.7,.3,1) forwards}
+#event-fx .fx-ring.jade{stroke:#4c7060}
+#event-fx .fx-ring.gold{stroke:#c9b079}
+#event-fx .fx-arrow{fill:none;stroke:#a34c36;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:7 7;
+  animation:fx-march 700ms linear infinite,fx-draw 2200ms ease-out forwards}
+#event-fx .fx-seal{animation:fx-stamp 2400ms cubic-bezier(.2,1.4,.35,1) forwards}
+#event-fx .fx-dot{fill:#a34c36}
+#event-fx .fx-flag{fill:#a34c36;stroke:#f7ecd2;stroke-width:.8}
+#event-fx .fx-spark{fill:#e0a05c;animation:fx-spark 1500ms ease-out forwards}
+@keyframes fx-fade{0%,72%{opacity:1}100%{opacity:0}}
+@keyframes fx-ring{0%{transform:scale(.12);opacity:.9}55%{opacity:.45}100%{transform:scale(1);opacity:0}}
+@keyframes fx-march{to{stroke-dashoffset:-28}}
+@keyframes fx-draw{0%{opacity:0}12%{opacity:1}100%{opacity:.85}}
+@keyframes fx-stamp{0%{transform:scale(2.8) rotate(-12deg);opacity:0}38%{transform:scale(.92) rotate(-3deg);opacity:1}
+  58%{transform:scale(1.04) rotate(0deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+@keyframes fx-spark{0%{transform:translate(0,0) scale(1);opacity:.9}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.event-story{margin:9px 0 4px;border-top:1px solid #e0d3b3;padding-top:8px}
+.event-story h4{margin:9px 0 2px;font:600 10.5px var(--atlas-type);letter-spacing:.16em;color:#a34c36}
+.event-story h4:first-child{margin-top:0}
+.event-story p{margin:0;font:11.5px/1.9 var(--atlas-type);color:#4a3f30}
+.event-story-src{margin:9px 0 0;padding-top:5px;border-top:1px dashed #e0d3b3;font:10px/1.7 var(--atlas-type);color:#8b7a5d}
+#event-fx[hidden]{display:none}
+</style>
 </head>
 <body>
 <div id="opening-film" aria-label="江南图志开场">
@@ -4030,15 +4158,15 @@ void main() {
 <path d="M97 7h23M108 3v11m-8 0h16m-17 5-3 6m8-6v4q0 4 4 4h5q3 0 3-3m-9-7 4 4m6-3 3 5"/>
 </svg></span><strong id="year-display">01/01/800AD</strong><small id="era-display"></small></div><div class="date-steps forward"><button data-step="1" data-unit="day">日</button><button data-step="1" data-unit="month">月</button><button data-step="1" data-unit="year">年</button><button id="next-year" data-step="10" data-unit="year">十</button><button data-step="100" data-unit="year">百</button></div><div class="time-track"><div class="ruler"><input id="year" type="range" min="618" max="907" value="800" aria-label="选择唐代年份"></div><div class="ticks"><span>618</span><span>650</span><span>700</span><span>750</span><span>800</span><span>850</span><span>907</span></div></div><button id="play-time" aria-label="播放时间轴" title="播放 / 暂停">▶</button></header>
 <button class="panel-toggle" id="open-panel" aria-label="打开分类面板" aria-expanded="true">☰ 探索</button>
-<aside class="explorer" id="explorer"><div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="place-search" type="search" placeholder="搜索当年档案 · 古名 / 今名" aria-label="搜索当年档案"><button id="clear-search" aria-label="清除搜索">×</button></div><div class="tabs" role="tablist"><button class="active" id="tab-theme" role="tab" aria-selected="true" aria-controls="theme-panel">图志 <span>⌃</span></button><button id="tab-place" role="tab" aria-selected="false" aria-controls="place-panel">年鉴 <span>⌄</span></button><button id="tab-guide" role="tab" aria-selected="false" aria-controls="guide-panel">凡例 <span>⌄</span></button></div><div id="guide-panel" role="tabpanel" aria-labelledby="tab-guide" hidden><h2>舆图凡例</h2><p>时间轴覆盖 618–907 年。行政区划、重要历史事件和人物行迹都按所选年份更新，侧栏年鉴可跳到已录节点。</p><p>州郡用治所或古城区域概略定位。缺少逐年资料的隶属在档案中说明。人物节点按史料所载活动年份显示。</p><p>全国性事件可在侧栏阅读。江南的发生地、相关地点和区域性点位在详情中注明。</p><p>地形采用现代高程数据。岸线为约公元 800 年推定，内陆水系采用现代参考。</p><p id="period-note"></p></div><div id="theme-panel" role="tabpanel" aria-labelledby="tab-theme"><div class="panel-title"><h1>江南舆图</h1><span class="chapter-seal">山河</span><button id="close-panel" class="count" aria-label="收起分类面板">收起 ‹</button></div><div id="categories"></div></div><div id="place-panel" role="tabpanel" aria-labelledby="tab-place" hidden></div><div class="atlas-legend"><span id="city-count"></span><small>推定岸线 · 约公元 800 年</small></div></aside>
-<nav class="map-tools" aria-label="地图工具"><button id="view-mode" title="切换俯视 / 三维">俯视</button><button id="zoom-in" aria-label="放大">＋</button><button id="zoom-out" aria-label="缩小">−</button><button id="atlas-overview" title="全图视角">全图</button><button id="reset-view" title="复位视角">⌂</button><button id="reveal-places" title="重播地点点亮" disabled>点亮</button><button id="replay-opening" type="button">重播开场</button></nav><svg id="label-leaders" aria-hidden="true"><path id="label-leader-path"/></svg><svg id="journey-lines" aria-hidden="true"><path id="journey-ahead"/><path id="journey-past"/><path id="journey-wake"/><circle id="journey-spark" r="4"/><g id="journey-vehicle" aria-hidden="true"><g class="v-facing"><g class="v-bob"><g class="vehicle-boat"><path d="M-19 2q4 7 19 7t19 -7l-6 -2h-26z" fill="#8a5a34" stroke="#3a2418" stroke-width="1.1" stroke-linejoin="round"/><path d="M-15 -1q15 3 30 0" fill="none" stroke="#3a2418" stroke-width=".8" opacity=".55"/><path d="M-3 -1v-27" stroke="#40291a" stroke-width="1.4"/><g class="v-sail"><path d="M-2 -27q13 7 14 25l-14 1z" fill="#f6eccd" stroke="#6b4a2c" stroke-width=".9"/><path d="M-2 -22q10 6 11 18M-2 -16q8 5 9 13M-2 -10q6 4 6 8" fill="none" stroke="#b7a077" stroke-width=".7"/></g><path d="M-2 -28l9 -1l-3 3z" fill="#a34c36"/><path d="M-16 0q-4 -7 3 -8q5 0 5 6z" fill="#3f4a3a" stroke="#2a3226" stroke-width=".7"/><path d="M-11 -4q0 -5 3 -6" fill="none" stroke="#2a3226" stroke-width="1.5" stroke-linecap="round"/></g><g class="vehicle-cart"><path d="M14 -8q6 -4 10 -2l3 4l-2 3l-3 -2l-5 1l-3 2l-1 -3z" fill="#6b4a33" stroke="#33241a" stroke-width=".9"/><path d="M25 -10l3 -3l2 2l-2 2z" fill="#6b4a33" stroke="#33241a" stroke-width=".8"/><path d="M15 0v-4M21 0v-4" stroke="#33241a" stroke-width="1.1"/><path d="M-14 -9h12v8h-12z" fill="#f3e6c4" stroke="#503520" stroke-width="1"/><path d="M-16 -10q7 -6 16 0" fill="none" stroke="#3f4a3a" stroke-width="1.7"/><g class="v-wheel"><circle cx="-8" cy="0" r="5" fill="#e7d6ab" stroke="#3a2418" stroke-width="1.2"/><path d="M-13 0h10M-8 -5v10M-11.5 -3.5l7 7M-11.5 3.5l7 -7" stroke="#5b4128" stroke-width=".7"/></g><path d="M14 -5h-6" stroke="#3a2418" stroke-width=".8"/></g></g></g><text id="journey-vehicle-mode" class="v-mode" x="0" y="24" text-anchor="middle">舟行</text></g></svg><div id="map-labels"></div>
+<aside class="explorer" id="explorer"><div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="place-search" type="search" placeholder="搜索当年档案 · 古名 / 今名" aria-label="搜索当年档案"><button id="clear-search" aria-label="清除搜索">×</button></div><div class="tabs" role="tablist"><button class="active" id="tab-theme" role="tab" aria-selected="true" aria-controls="theme-panel">图志 <span>⌃</span></button><button id="tab-place" role="tab" aria-selected="false" aria-controls="place-panel">年鉴 <span>⌄</span></button><button id="tab-guide" role="tab" aria-selected="false" aria-controls="guide-panel">凡例 <span>⌄</span></button></div><div id="guide-panel" role="tabpanel" aria-labelledby="tab-guide" hidden><h2>舆图凡例</h2><p>时间轴覆盖 618–907 年。行政区划、重要历史事件和人物行迹都按所选年份更新，侧栏年鉴可跳到已录节点。</p><p>州郡用治所或古城区域概略定位。缺少逐年资料的隶属在档案中说明。人物节点按史料所载活动年份显示。</p><p>全国性事件可在侧栏阅读。江南的发生地、相关地点和区域性点位在详情中注明。</p><p>地形采用现代高程数据。岸线为约公元 800 年推定，内陆水系采用现代参考。</p><p id="period-note"></p></div><div id="theme-panel" role="tabpanel" aria-labelledby="tab-theme"><div class="panel-title"><h1>江南舆图</h1><span class="chapter-seal">山河</span><button id="close-panel" class="count" aria-label="收起分类面板">收起 ‹</button></div><section class="preface" id="preface" data-open="false"><button class="preface-toggle" id="preface-toggle" type="button" aria-expanded="false" aria-controls="preface-body"><span class="preface-kicker">卷首</span><span class="preface-heading">唐代江南：一道、一河、一片水乡</span><span class="preface-caret" aria-hidden="true">▾</span></button><div class="preface-body" id="preface-body" hidden></div></section><div id="categories"></div><div class="feature-toggles" id="feature-toggles" role="group" aria-label="地物图层"><span class="feature-caption">地物</span></div></div><div id="place-panel" role="tabpanel" aria-labelledby="tab-place" hidden></div><div class="atlas-legend"><span id="city-count"></span><small>推定岸线 · 约公元 800 年</small></div></aside>
+<nav class="map-tools" aria-label="地图工具"><button id="view-mode" title="切换俯视 / 三维">俯视</button><button id="zoom-in" aria-label="放大">＋</button><button id="zoom-out" aria-label="缩小">−</button><button id="atlas-overview" title="全图视角">全图</button><button id="reset-view" title="复位视角">⌂</button><button id="reveal-places" title="重播地点点亮" disabled>点亮</button><button id="open-dossier" type="button" title="图说：户口、州治与土贡">图说</button><button id="replay-opening" type="button">重播开场</button></nav><svg id="feature-lines" aria-hidden="true"><path id="feature-canal-casing" class="canal-casing"></path><path id="feature-canal" class="canal"></path><path id="feature-road" class="road"></path></svg><div id="feature-labels" aria-hidden="true"></div><svg id="label-leaders" aria-hidden="true"><path id="label-leader-path"/></svg><svg id="journey-lines" aria-hidden="true"><path id="journey-ahead"/><path id="journey-past"/><path id="journey-wake"/><circle id="journey-spark" r="4"/><g id="journey-vehicle" aria-hidden="true"><g class="v-facing"><g class="v-bob"><g class="vehicle-boat"><path d="M-19 2q4 7 19 7t19 -7l-6 -2h-26z" fill="#8a5a34" stroke="#3a2418" stroke-width="1.1" stroke-linejoin="round"/><path d="M-15 -1q15 3 30 0" fill="none" stroke="#3a2418" stroke-width=".8" opacity=".55"/><path d="M-3 -1v-27" stroke="#40291a" stroke-width="1.4"/><g class="v-sail"><path d="M-2 -27q13 7 14 25l-14 1z" fill="#f6eccd" stroke="#6b4a2c" stroke-width=".9"/><path d="M-2 -22q10 6 11 18M-2 -16q8 5 9 13M-2 -10q6 4 6 8" fill="none" stroke="#b7a077" stroke-width=".7"/></g><path d="M-2 -28l9 -1l-3 3z" fill="#a34c36"/><path d="M-16 0q-4 -7 3 -8q5 0 5 6z" fill="#3f4a3a" stroke="#2a3226" stroke-width=".7"/><path d="M-11 -4q0 -5 3 -6" fill="none" stroke="#2a3226" stroke-width="1.5" stroke-linecap="round"/></g><g class="vehicle-cart"><path d="M14 -8q6 -4 10 -2l3 4l-2 3l-3 -2l-5 1l-3 2l-1 -3z" fill="#6b4a33" stroke="#33241a" stroke-width=".9"/><path d="M25 -10l3 -3l2 2l-2 2z" fill="#6b4a33" stroke="#33241a" stroke-width=".8"/><path d="M15 0v-4M21 0v-4" stroke="#33241a" stroke-width="1.1"/><path d="M-14 -9h12v8h-12z" fill="#f3e6c4" stroke="#503520" stroke-width="1"/><path d="M-16 -10q7 -6 16 0" fill="none" stroke="#3f4a3a" stroke-width="1.7"/><g class="v-wheel"><circle cx="-8" cy="0" r="5" fill="#e7d6ab" stroke="#3a2418" stroke-width="1.2"/><path d="M-13 0h10M-8 -5v10M-11.5 -3.5l7 7M-11.5 3.5l7 -7" stroke="#5b4128" stroke-width=".7"/></g><path d="M14 -5h-6" stroke="#3a2418" stroke-width=".8"/></g></g></g><text id="journey-vehicle-mode" class="v-mode" x="0" y="24" text-anchor="middle">舟行</text></g></svg><div id="map-labels"></div>
 <template id="runzhou-lettering">
   <svg class="city-lettering" viewBox="0 0 56 29" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
     <path d="M2 6l3 2M1 13l3 2M2 24l3-5M8 26V3h7v10H8m0-5h7M26 26V3h-7v10h7m-7-5h7m-14 8h10m-9 4h8m-9 4h10m-5-8v8"/>
     <path d="M35 4v8q0 9-5 13m12-20v18m9-19v22M31 11l-1 6m8-6 1 5m6-5 2 5"/>
   </svg>
 </template>
-<section class="selection" id="selection" aria-label="地点详情" hidden></section>
+<section class="selection" id="selection" aria-label="地点详情" hidden></section><aside class="dossier" id="dossier" aria-label="图说 · 唐代江南数据" hidden><header class="dossier-head"><strong>图说</strong><div class="dossier-tabs" role="tablist" aria-label="图说分类" id="dossier-tabs"></div><button id="dossier-close" type="button" aria-label="关闭图说">×</button></header><div id="dossier-body"></div></aside>
 
 <div id="status">正在读取江南真实高程数据……</div>
 
@@ -4046,7 +4174,7 @@ void main() {
   <summary>史料与图据 · 唐代江南</summary>
   <p>据程鹏的唐代岸线研究和唐代海塘记载，重绘苏北沿岸、长江口两岸与杭州湾。岸线以约公元 800 年为示意时段，岸段之间作概略连接。</p>
   <p><a href="https://doi.org/10.6043/j.issn.0438-0479.202411014" target="_blank" rel="noopener">程鹏《渤、黄、东海7000年以来海岸线和海底沉积物厚度的演变》图 3</a> · <a href="https://www.aisixiang.com/data/130207.html" target="_blank" rel="noopener">邹国慰、张剑光《唐五代江南东北部沿海地区的开发》</a></p>
-  <p>河口沙洲与潮滩未逐一复原。重绘范围外的岸线及内陆水系采用 Natural Earth 现代参考，地形为现代 DEM。</p>
+  <p>河口沙洲与潮滩未逐一复原。重绘范围外的岸线及内陆水系采用 Natural Earth 现代参考，地形为现代 DEM。</p><p>图中山名、湖名、水名与江南河、邗沟、宣歙道、浙东驿道为示意位置：取今地理坐标标点，线路按史籍所载走向与今河道、古道大致对应，不作唐代水系与驿程的复原。</p>
   <p>州城图据：<a href="https://zh.wikisource.org/zh-hans/元和郡縣圖志/卷25" target="_blank" rel="noopener">《元和郡县图志》卷二十五</a>、<a href="https://zh.wikisource.org/zh-hans/元和郡縣圖志/卷26" target="_blank" rel="noopener">卷二十六</a>、<a href="https://zh.wikisource.org/zh-hans/元和郡縣圖志/卷28" target="_blank" rel="noopener">卷二十八</a>，参校<a href="https://zh.wikisource.org/zh-hans/舊唐書/卷40" target="_blank" rel="noopener">《旧唐书》卷四十</a>。标点为古城区域的概略位置。</p><button id="coast-view" type="button">查看长江口与杭州湾</button>
   <label><input id="modern" type="checkbox">对照现代岸线</label>
   <button id="geojson" type="button">导出岸线 GeoJSON</button>
@@ -5096,15 +5224,19 @@ const atlasCategories=[
  ['people','人物行迹','查阅有出处的活动节点','人']
 ];
 const events=archiveRecords.filter(record=>record.layer==='events');
-const people=archiveRecords.filter(record=>record.layer==='people');
-const personNames=[...new Set(people.map(record=>record.person))];
+const peopleAll=archiveRecords.filter(record=>record.layer==='people');
+// 只有一个站点的记录不成行迹，并入事件与州郡档案；这里只留两站以上的人物
+const personNames=[...new Set(peopleAll.map(record=>record.person))]
+  .filter(name=>peopleAll.filter(record=>record.person===name).length>1);
+const people=peopleAll.filter(record=>personNames.includes(record.person));
+
 let journeyPerson=null,journeyPlaying=false,journeyCursor=0,journeyFollow=true,journeyTimer=null;
 let journeyMotion=null,journeyRevealAt=0;
 let labelClusterRecords=new Map();
 const journeyStops=()=>people.filter(record=>record.person===journeyPerson)
   .slice().sort((a,b)=>a.start-b.start||a.end-b.end);
 
-function categoryRows(layer){return archiveRecords.filter(record=>record.layer===layer);}
+function categoryRows(layer){return layer==='people'?people:archiveRecords.filter(record=>record.layer===layer);}
 function categoryStats(layer){
   const rows=categoryRows(layer);
   const starts=rows.map(record=>record.start),ends=rows.map(record=>record.end);
@@ -5131,7 +5263,7 @@ function visibleAt(record,year=yearValue()){return record.start<=year&&year<=rec
 function archiveDate(record){return record.start===record.end?record.start+' 年':record.start+'–'+record.end+' 年';}
 function visiblePlaces(){
  const query=byId('place-search').value.trim();
- return archiveRecords.filter(record=>record.layer===activeCategory&&visibleAt(record)&&
+ return archiveRecords.filter(record=>record.layer===activeCategory&&visibleAt(record)&&(activeCategory!=='people'||personNames.includes(record.person))&&
    (!query||[record.name,record.modern,record.detail].some(value=>value?.includes(query))));
 }
 function openArchive(record,move=true,trigger=null){
@@ -5236,7 +5368,8 @@ function selectPlace(p,move=true,trigger=null){
  }
  const close=document.createElement('button');close.textContent='×';close.setAttribute('aria-label','关闭地点详情');close.onclick=()=>closeSelection(true);card.append(close);
  if(activeClose)close.focus();
- if(p.layer==='boundaries'&&p.coordinates)enterCity(p);else leaveCity();
+ if(p.coordinates&&(p.layer==='boundaries'||p.layer==='events'))enterCity(p.layer==='events'?eventDioramaRecord(p):p);else leaveCity();
+ decorateSelection(p);
  if((wasHidden||isNew)&&!reducedMotion.matches){
    detailAnimation?.cancel();
    detailAnimation=card.animate([
@@ -5490,7 +5623,7 @@ function renderExplorer(){
  }
  byId('theme-panel').append(results);
  const eventRows=archiveRecords.filter(record=>record.layer==='events');
- const peopleRows=archiveRecords.filter(record=>record.layer==='people');
+ const peopleRows=people;
  const catalog=byId('place-panel');
  if(!catalog.childElementCount){
    catalog.append(archivePicker('跳转到重要历史事件',eventRows,record=>openArchive(record)),
@@ -5620,21 +5753,33 @@ function updateJourneyLines(){
    const length=past.getTotalLength();
    past.setAttribute('stroke-dasharray',(length*reveal)+' '+length);
  }else past.removeAttribute('stroke-dasharray');
- let point=null,heading=null;
+ let point=null,heading=null,world=null;
  const visited=stops.filter(stop=>stop.start<=year).length;
  if(journeyMotion){
    const t=reducedMotion.matches?1:Math.min(1,(performance.now()-journeyMotion.start)/journeyMotion.duration);
    const fromIndex=stops.indexOf(journeyMotion.from),toIndex=stops.indexOf(journeyMotion.to);
    if(fromIndex>=0&&toIndex>=0&&valid[fromIndex]&&valid[toIndex]){
      const from=projected[fromIndex],to=projected[toIndex];
+     const fromStops=stops[fromIndex],toStops=stops[toIndex];
      const ease=t*t*(3-2*t);
      point={x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease};
      heading=Math.atan2(to.y-from.y,to.x-from.x);
+     if(fromStops&&toStops){
+       const a=fromStops.coordinates,b=toStops.coordinates;
+       const wa=geoToWorld(a[0],a[1]),wb=geoToWorld(b[0],b[1]);
+       world=new THREE.Vector3(wa.x+(wb.x-wa.x)*ease,0,wa.z+(wb.z-wa.z)*ease);
+     }
    }
    if(t>=1)journeyMotion=null;
  }else if(year>=stops[0].start){
-   const current=projected[Math.min(visited,stops.length)-1];
-   if(current&&valid[Math.min(visited,stops.length)-1])point=current;
+   const stopIndex=Math.min(visited,stops.length)-1;
+   const current=projected[stopIndex];
+   if(current&&valid[stopIndex])point=current;
+   const stopAt=stops[stopIndex];
+   if(stopAt&&stopAt.coordinates){
+     const spot=geoToWorld(stopAt.coordinates[0],stopAt.coordinates[1]);
+     world=new THREE.Vector3(spot.x,0,spot.z);
+   }
    if(point&&visited>1){
      const previous=projected[visited-2];
      if(previous&&valid[visited-2])heading=Math.atan2(point.y-previous.y,point.x-previous.x);
@@ -5645,7 +5790,7 @@ function updateJourneyLines(){
    spark.setAttribute('cy',point.y);
    spark.classList.add('is-live');
  }else spark.classList.remove('is-live');
- updateJourneyVehicle(point,heading,stops,visited);
+ updateJourneyVehicle(point,heading,stops,visited,world);
 }
 const placeById=new Map(archiveRecords.map(record=>[record.id,record]));
 byId('selection').addEventListener('keydown',event=>{
@@ -5944,12 +6089,14 @@ renderer.setAnimationLoop(time=>{
     if(focusReplayAfterUnfold)byId('replay-opening').focus();
   }
   updateAtlasLabels();
+  updateFeatureOverlay();
   if(cityState.pending){
     if(!terrain);
     else if(selectedPlace!==cityState.pending)cityState.pending=null;
     else{const pending=cityState.pending;cityState.pending=null;enterCity(pending);}
   }
   updateCityScene(time);
+  updateJourneyBoat(time);
   if(firstReveal){
     firstReveal=false;
     byId('reveal-places').disabled=reducedMotion.matches;
@@ -6542,6 +6689,10 @@ function buildCityDiorama(record){
       sprite.position.set(Math.cos(t)*radius,height+Math.sin(t*2.1)*.05,Math.sin(t)*radius);
     });
   }
+  // 历史事件：在城郭之外摆开与事件相称的实体
+  if(record.layer==='events'){
+    addEventDiorama({root,record,probe,add,tick,rnd,shadeOf,viewAngle,baseY});
+  }
   return {group:root,tick,viewAngle,clearance,kind};
 }
 function cityOffset(radius,degrees,angle){
@@ -6568,8 +6719,10 @@ function disposeCityDiorama(){
 function showCityPlate(record,kind){
   const plate=byId("city-plate");
   if(!plate)return;
+  plate.classList.toggle("is-event",record.layer==="events");
   plate.querySelector(".plate-name").textContent=record.name;
   plate.querySelector(".plate-meta").textContent=archiveDate(record)+" · "+
+    (record.layer==="events"?"事件现场 · ":"")+
     (CITY_KIND_LABEL[kind]||CITY_KIND_LABEL.plain);
   plate.hidden=false;
   plate.style.animation="none";
@@ -6679,7 +6832,7 @@ function journeyLegMode(from,to){
   }
   return 'cart';
 }
-function updateJourneyVehicle(point,heading,stops,visited){
+function updateJourneyVehicle(point,heading,stops,visited,world){
   if(!Array.isArray(journeyTrail))journeyTrail=[];
   const vehicle=byId('journey-vehicle');
   if(!vehicle)return;
@@ -6688,11 +6841,21 @@ function updateJourneyVehicle(point,heading,stops,visited){
     vehicle.classList.remove('is-live');
     wake.setAttribute('d','');
     journeyTrail=[];
+    showJourneyBoat(null,false);
     return;
   }
   const count=Math.max(1,Math.min(visited,stops.length));
   const to=stops[count-1],from=stops[Math.max(0,count-2)];
   const mode=journeyLegMode(from,to);
+  // 水路交给三维唐船，陆路仍用平面车马标注
+  if(mode==='boat'){
+    vehicle.classList.remove('is-live');
+    wake.setAttribute('d','');
+    journeyTrail=[];
+    showJourneyBoat(world,true);
+    return;
+  }
+  showJourneyBoat(null,false);
   vehicle.classList.add('is-live');
   vehicle.classList.toggle('mode-cart',mode==='cart');
   vehicle.setAttribute('transform',`translate(${vN(point.x)} ${vN(point.y)})`);
@@ -6766,6 +6929,1352 @@ try{
   $.textContent="地形加载失败，请检查网络后刷新："+error.message;
   console.error(error);
 }
+
+
+/* ===== 卷首：导言、三条游览线索 ===== */
+const prefaceSections=[
+ ['一 · 一个不断重划的「道」',[
+  '贞观元年（627）分天下为十道，江南道居其一。开元二十一年（733）再分为十五道，江南析为东、西两道，江南东道采访使的治所设在苏州。',
+  '到《元和郡县图志》成书的元和年间，这片地区已分成三个观察使辖区：浙西观察使治润州，管润、常、苏、杭、湖、睦六州；浙东观察使治越州，管越、婺、衢、处、温、台、明七州；宣歙观察使治宣州，管宣、歙、池三州。',
+  '所以「江南」在唐代首先是一套不断重划的行政框架。本图十六个州治点就是这套框架的落点：624 年复置苏州、湖州，686 年析婺州置衢州，697 年睦州迁治建德，738 年置明州，742 年改州为郡，758 年又复郡为州。'
+ ]],
+ ['二 · 一条河，一片水乡',[
+  '州县的位置由水决定。邗沟—江南河一线把江淮、太湖平原和钱塘江口连成一条漕运通道，扬州、润州京口、常州、苏州、杭州依次串在这条线上；太湖东缘的低地靠塘浦圩田维持生产，海塘则挡着杭州湾的潮水。',
+  '海岸本身也在移动。《元和郡县图志》记海盐县「其后县城陷为柘湖，移于武原乡。后又陷为当湖，移置山旁」——一个县城两次被水吞没、两次迁走。本图约公元 800 年的推定岸线，就是为了给这类记载一个可以对照的位置。'
+ ]],
+ ['三 · 户口与土贡',[
+  '把《元和郡县图志》留下的开元、元和两组户数并排看，天宝之后的江南并不平均：苏州是唯一户数上升的州，从 68,093 户增至 100,808 户；睦州从 55,516 户降至 9,054 户，越州从 107,645 户降至 20,685 户。',
+  '土贡清单更具体。润州贡杂药、纹绫，常州贡细纻、绵布和纸六十张，杭州贡黄藤纸、橘、黄连、绯绫、纹纱，越州贡甘橘、甘蔗、葛根、石蜜、交梭白绫，衢州贡绵纸、黄连、葛粉、簟、扇；宣州在贞元以后于常贡之外别进五色线毯和绫绮，原书说它「与淮南、两浙相比」。丝织、造纸、果木、药材反复出现，这就是「江南财赋」的具体形貌。'
+ ]],
+ ['四 · 从州县到藩镇',[
+  '安史之后，江南从后方变成战场。光启三年（887）毕师铎攻入广陵，高骈遇害；此后杨行密据扬州、钱镠据杭州、董昌据越州称帝，宣州与润州在天复、天祐之间反复易手。到开平元年（907）钱镠受封吴越王，唐代在这一区的州县秩序告一段落。',
+  '本图 887–907 年最密集的那片点位，记录的就是这二十年：先是一州一州的归属，然后是一军一军的胜负。'
+ ]]
+];
+const tourRoutes=[
+ {
+  title:'建制：州县如何被重划',
+  lead:'六条按年份排列的档案，从天宝以前一直排到乾元复郡为州。点击任一条，地图会跳到那一年。',
+  stops:[
+   {id:'yangzhou-626',note:'武德九年，以江都为治所的邗州改名扬州。'},
+   {id:'changzhou-jiangyin',note:'废暨州，江阴重新归入常州。'},
+   {id:'changzhou-changzhou',note:'万岁通天元年，苏州从吴县析置长洲，两县同城分治。'},
+   {id:'fifteen-circuits',note:'开元二十一年改十五道，江南东道采访使治苏州。'},
+   {id:'commandery-reform',note:'天宝元年改州为郡：苏州改吴郡、杭州改余杭郡、越州改会稽郡。'},
+   {id:'prefecture-restoration',note:'乾元元年复郡为州，州名重新启用。'}
+  ]
+ },
+ {
+  title:'水路：从京口到明州',
+  lead:'沿江南河一路向东南的六站州治，最后两站是浙东海口与鉴真东渡的起点。州治点取《元和郡县图志》成书前后的州城位置。',
+  stops:[
+   {id:'yangzhou-626',note:'邗沟南口，江淮漕运与长江交汇处。'},
+   {id:'admin-0-758',note:'润州京口，江南河北口，漕船自此入江。'},
+   {id:'admin-1-758',note:'常州晋陵，运河穿城而过。'},
+   {id:'admin-2-758',note:'苏州吴郡，运河、娄江与太湖东缘水网在此交汇。'},
+   {id:'admin-4-758',note:'杭州钱塘，江南河终点，接钱塘江与杭州湾。'},
+   {id:'mingzhou',note:'开元二十六年置明州，浙东的出海口。'},
+   {id:'jz-sails',note:'天宝十二载，鉴真自苏州黄泗浦登日本遣唐使船，第六次东渡成功。'}
+  ]
+ },
+ {
+  title:'诗与人：七站题咏',
+  lead:'诗人不是地图上的点，但他们把地名写成了江南。七首诗系在本图已有的人物与州治节点上；诗不作逐年系年。',
+  stops:[
+   {id:'admin-9-733',note:'孟浩然《宿建德江》：移舟泊烟渚，日暮客愁新。野旷天低树，江清月近人。'},
+   {id:'libai-dangtu',note:'李白《夜泊牛渚怀古》：牛渚西江夜，青天无片云。'},
+   {id:'yan-term',note:'颜真卿刺湖州，主持编成《韵海镜源》三百六十卷。'},
+   {id:'bai-hangzhou',note:'白居易《钱塘湖春行》：孤山寺北贾亭西，水面初平云脚低。'},
+   {id:'yuan-yue',note:'元稹任浙东观察使，与杭州刺史白居易隔江唱和。'},
+   {id:'bai-suzhou',note:'张继《枫桥夜泊》：月落乌啼霜满天，江枫渔火对愁眠。姑苏城外寒山寺，夜半钟声到客船。'},
+   {id:'du-833',note:'杜牧《寄扬州韩绰判官》：二十四桥明月夜，玉人何处教吹箫。'}
+  ]
+ }
+];
+let prefaceBuilt=false;
+function buildPreface(){
+ if(prefaceBuilt)return;
+ prefaceBuilt=true;
+ const body=byId('preface-body');
+ const html=[];
+ for(const [title,paras] of prefaceSections){
+  html.push('<h3>'+title+'</h3>');
+  for(const para of paras)html.push('<p>'+para+'</p>');
+ }
+ html.push('<div class="preface-src">凡例：事件、人物、州治均标年份与出处；诗不作逐年系年，仅系于已有的人物或州治节点。户口与土贡数据出《元和郡县图志》。</div>');
+ html.push('<h3>三条游览线索</h3>');
+ html.push('<p>逐站点击，地图会跳到对应年份与位置。</p>');
+ html.push('<div id="route-list"></div>');
+ html.push('<button class="dossier-open" id="open-dossier-a" type="button">开图说 · 户口、州治与土贡</button>');
+ body.innerHTML=html.join('');
+ const list=byId('route-list');
+ tourRoutes.forEach((route,index)=>{
+  const wrap=document.createElement('section');
+  wrap.className='route';
+  wrap.dataset.open='false';
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='route-toggle';
+  toggle.setAttribute('aria-expanded','false');
+  toggle.innerHTML='<span class="route-index">'+(index+1)+'</span><span class="route-title">'+route.title+'</span>';
+  const panel=document.createElement('div');
+  panel.hidden=true;
+  const lead=document.createElement('p');
+  lead.className='route-lead';
+  lead.textContent=route.lead;
+  const stops=document.createElement('ol');
+  stops.className='route-stops';
+  for(const stop of route.stops){
+   const record=placeById.get(stop.id);
+   if(!record)continue;
+   const item=document.createElement('li');
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='route-stop';
+   button.innerHTML='<span class="stop-head"><span class="stop-year">'+archiveDate(record)+'</span><span class="stop-name">'+record.name+'</span></span>'+
+     '<span class="stop-note">'+stop.note+'</span>';
+   button.onclick=()=>{closeDossier();openArchive(record,true,button);};
+   item.append(button);
+   stops.append(item);
+  }
+  panel.append(lead,stops);
+  toggle.onclick=()=>{
+   const open=wrap.dataset.open!=='true';
+   wrap.dataset.open=String(open);
+   toggle.setAttribute('aria-expanded',String(open));
+   panel.hidden=!open;
+  };
+  wrap.append(toggle,panel);
+  list.append(wrap);
+ });
+ byId('open-dossier-a').onclick=()=>openDossier('census');
+}
+function setPrefaceOpen(open){
+ buildPreface();
+ byId('preface').dataset.open=String(open);
+ byId('preface-body').hidden=!open;
+ byId('preface-toggle').setAttribute('aria-expanded',String(open));
+}
+byId('preface-toggle').onclick=()=>setPrefaceOpen(byId('preface').dataset.open!=='true');
+
+function openPrefaceOnce(){
+ if(byId('preface').dataset.open==='true')return;
+ setPrefaceOpen(true);
+}
+const openingFilm=byId('opening-film');
+if(openingFilm.hidden)openPrefaceOnce();
+else{
+ let introTries=0;
+ const introTimer=setInterval(()=>{
+  introTries+=1;
+  if(openingFilm.hidden||introTries>40){
+   clearInterval(introTimer);
+   openPrefaceOnce();
+  }
+ },350);
+}
+
+/* ===== 图说：数据可视化 ===== */
+const censusData=[
+ ['润州',91635,55400],['常州',96475,54767],['苏州',68093,100808],
+ ['湖州',61133,43467],['杭州',84252,51276],['睦州',55516,9054],
+ ['越州',107645,20685],['婺州',99409,48036],['衢州',62288,17426],
+ ['宣州',87231,57350],['歙州',31961,16754],['池州',null,17591],
+ ['明州',null,4083]
+];
+const tributeData=[
+ ['润州','杂药、纹绫；赋：丝、纻、布','原书未载'],
+ ['常州','细纻、红紫二色绵布、纸六十张；赋：纻布','原书未载'],
+ ['苏州','白石脂、蛇床子；赋：纻、布','丝葛十匹、白石脂三十斤、蛇床子三升'],
+ ['湖州','丝布；赋：糙粳米、纻、布','布三十三端'],
+ ['杭州','黄藤纸、橘、黄连、绯绫、纹纱；赋：纻布','白编绫十二匹'],
+ ['睦州','交梭、石䇲；赋：丝、纻、布','交梭二匹、竹簟'],
+ ['越州','甘橘、甘蔗、葛根、石蜜、交梭白绫；贞元后别进异文吴绫、吴朱纱等','原书未载'],
+ ['婺州','藤、纸；赋：纻布','纤纩、白藤、细纸'],
+ ['衢州','绵纸；赋：纻布','纸、黄连、葛粉、簟、扇、龙须席'],
+ ['宣州','白纻布；贞元后别进五色线毯及绫绮等珍物','原书未载'],
+ ['歙州','麻布','细纻布、竹簟'],
+ ['池州','原书无贡赋记载','原书无贡赋记载']
+];
+const dossierTabs=[['plates','图版'],['census','户口'],['prefecture','州治'],['decade','年表'],['tribute','土贡']];
+let activeDossierTab='plates';
+let dossierFrame=0;
+function fmtNumber(value){
+ return value==null?'—':String(value).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function censusChart(){
+ const W=470,rowH=22,top=30,bottom=12,labelW=36;
+ const H=top+bottom+censusData.length*rowH;
+ const max=112000,x0=labelW,x1=W-46;
+ const sx=value=>x0+Math.min(1,value/max)*(x1-x0);
+ const part=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="开元与元和户数对比条形图">'];
+ for(const tick of [0,50000,100000]){
+  const x=sx(tick);
+  part.push('<line x1="'+x.toFixed(1)+'" y1="'+(top-6)+'" x2="'+x.toFixed(1)+'" y2="'+(H-bottom)+'" stroke="#cbb98a" stroke-width=".6" stroke-dasharray="2 3"/>');
+  part.push('<text x="'+x.toFixed(1)+'" y="'+(top-12)+'" font-size="8.5" fill="#8b7a5d" text-anchor="middle">'+fmtNumber(tick)+'</text>');
+ }
+ censusData.forEach((row,index)=>{
+  const y=top+index*rowH;
+  const kaiyuan=row[1],yuanhe=row[2];
+  part.push('<g><title>'+row[0]+'：开元 '+fmtNumber(kaiyuan)+' 户，元和 '+fmtNumber(yuanhe)+' 户</title>');
+  part.push('<text x="0" y="'+(y+13)+'" font-size="10" fill="#342821">'+row[0]+'</text>');
+  if(kaiyuan!=null){
+   part.push('<rect x="'+x0+'" y="'+(y+3)+'" width="'+Math.max(1,sx(kaiyuan)-x0).toFixed(1)+'" height="6" rx="1" fill="#b9a879"/>');
+   part.push('<text x="'+(sx(kaiyuan)+4).toFixed(1)+'" y="'+(y+9)+'" font-size="8" fill="#9c8a63">'+fmtNumber(kaiyuan)+'</text>');
+  }else{
+   part.push('<text x="'+x0+'" y="'+(y+9)+'" font-size="8" fill="#b3a688">阙载</text>');
+  }
+  if(yuanhe!=null){
+   part.push('<rect x="'+x0+'" y="'+(y+11)+'" width="'+Math.max(1,sx(yuanhe)-x0).toFixed(1)+'" height="6" rx="1" fill="#a34c36"/>');
+   part.push('<text x="'+(sx(yuanhe)+4).toFixed(1)+'" y="'+(y+17)+'" font-size="8" fill="#8a3c2b">'+fmtNumber(yuanhe)+'</text>');
+  }
+  part.push('</g>');
+ });
+ part.push('</svg>');
+ return part.join('');
+}
+function prefectureSeries(){
+ const bounds=archiveRecords.filter(record=>record.layer==='boundaries');
+ const series=[];
+ for(let year=618;year<=907;year++){
+  const names=new Set();
+  for(const record of bounds)if(record.start<=year&&year<=record.end)names.add(record.modern);
+  series.push(names.size);
+ }
+ return series;
+}
+function prefectureChart(){
+ const series=prefectureSeries();
+ const W=470,H=152,left=22,right=8,top=12,bottom=22;
+ const x0=left,x1=W-right,y0=H-bottom,y1=top,maxY=17;
+ const px=index=>x0+index/(series.length-1)*(x1-x0);
+ const py=value=>y0-value/maxY*(y0-y1);
+ const part=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="州治点数量逐年变化">'];
+ for(const tick of [0,4,8,12,16]){
+  const y=py(tick);
+  part.push('<line x1="'+x0+'" y1="'+y.toFixed(1)+'" x2="'+x1+'" y2="'+y.toFixed(1)+'" stroke="#cbb98a" stroke-width=".5" stroke-dasharray="2 3"/>');
+  part.push('<text x="'+(x0-5)+'" y="'+(y+3).toFixed(1)+'" font-size="8" fill="#8b7a5d" text-anchor="end">'+tick+'</text>');
+ }
+ let line='M'+px(0).toFixed(1)+' '+py(series[0]).toFixed(1);
+ for(let index=1;index<series.length;index++)
+  line+='L'+px(index).toFixed(1)+' '+py(series[index-1]).toFixed(1)+'L'+px(index).toFixed(1)+' '+py(series[index]).toFixed(1);
+ part.push('<path d="'+line+'L'+x1+' '+y0+'L'+x0+' '+y0+'Z" fill="#4c7060" opacity=".13"/>');
+ part.push('<path d="'+line+'" fill="none" stroke="#4c7060" stroke-width="1.4" stroke-linejoin="round"/>');
+ for(const year of [618,650,700,750,800,850,907]){
+  const x=px(year-618);
+  part.push('<line x1="'+x.toFixed(1)+'" y1="'+y0+'" x2="'+x.toFixed(1)+'" y2="'+(y0+3)+'" stroke="#a89070" stroke-width=".8"/>');
+  part.push('<text x="'+x.toFixed(1)+'" y="'+(y0+13)+'" font-size="8" fill="#8b7a5d" text-anchor="middle">'+year+'</text>');
+ }
+ const current=Math.round(yearValue());
+ const cx=px(current-618);
+ part.push('<line x1="'+cx.toFixed(1)+'" y1="'+y1+'" x2="'+cx.toFixed(1)+'" y2="'+y0+'" stroke="#a34c36" stroke-width=".9" stroke-dasharray="3 2"/>');
+ part.push('<circle cx="'+cx.toFixed(1)+'" cy="'+py(series[current-618]).toFixed(1)+'" r="2.4" fill="#a34c36"/>');
+ part.push('<text x="'+(cx+4).toFixed(1)+'" y="'+(y1+8)+'" font-size="8.5" fill="#8a3c2b">'+current+' 年 · '+series[current-618]+' 州治</text>');
+ part.push('</svg>');
+ return part.join('');
+}
+function decadeBins(){
+ const bins=[];
+ for(let year=618;year<=907;year+=10)bins.push({start:year,events:0,people:0});
+ for(const record of archiveRecords){
+  if(record.layer==='people'&&!personNames.includes(record.person))continue;
+  if(record.layer!=='events'&&record.layer!=='people')continue;
+  const index=Math.min(bins.length-1,Math.floor((record.start-618)/10));
+  if(record.layer==='events')bins[index].events+=1;
+  else bins[index].people+=1;
+ }
+ return bins;
+}
+function decadeChart(){
+ const bins=decadeBins();
+ const W=470,H=146,left=22,right=8,top=12,bottom=24;
+ const x0=left,x1=W-right,y0=H-bottom,y1=top;
+ const maxY=Math.max(2,...bins.map(bin=>bin.events+bin.people));
+ const slot=(x1-x0)/bins.length;
+ const barWidth=slot*.62;
+ const py=value=>y0-value/maxY*(y0-y1);
+ const part=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="事件与人物节点的年代分布">'];
+ for(const tick of [0,Math.round(maxY/2),maxY]){
+  const y=py(tick);
+  part.push('<line x1="'+x0+'" y1="'+y.toFixed(1)+'" x2="'+x1+'" y2="'+y.toFixed(1)+'" stroke="#cbb98a" stroke-width=".5" stroke-dasharray="2 3"/>');
+  part.push('<text x="'+(x0-5)+'" y="'+(y+3).toFixed(1)+'" font-size="8" fill="#8b7a5d" text-anchor="end">'+tick+'</text>');
+ }
+ bins.forEach((bin,index)=>{
+  const x=x0+index*slot+(slot-barWidth)/2;
+  const people=bin.people,events=bin.events;
+  const peopleHeight=(y0-py(people)).toFixed(1);
+  const totalHeight=(y0-py(people+events)).toFixed(1);
+  part.push('<g><title>'+bin.start+'–'+(bin.start+9)+'：事件 '+events+' 条，人物节点 '+people+' 个</title>');
+  if(people)part.push('<rect x="'+x.toFixed(1)+'" y="'+py(people).toFixed(1)+'" width="'+barWidth.toFixed(1)+'" height="'+peopleHeight+'" fill="#4c7060" opacity=".82" rx="1"/>');
+  if(events)part.push('<rect x="'+x.toFixed(1)+'" y="'+py(people+events).toFixed(1)+'" width="'+barWidth.toFixed(1)+'" height="'+(totalHeight-peopleHeight)+'" fill="#a34c36" opacity=".86" rx="1"/>');
+  part.push('</g>');
+ });
+ const current=Math.round(yearValue());
+ const cx=x0+Math.floor((current-618)/10)*slot+slot/2;
+ part.push('<line x1="'+cx.toFixed(1)+'" y1="'+y1+'" x2="'+cx.toFixed(1)+'" y2="'+y0+'" stroke="#803e2d" stroke-width=".9"/>');
+ for(const year of [618,700,750,800,850,907]){
+  const x=x0+Math.floor((year-618)/10)*slot+slot/2;
+  part.push('<text x="'+x.toFixed(1)+'" y="'+(y0+12)+'" font-size="8" fill="#8b7a5d" text-anchor="middle">'+year+'</text>');
+ }
+ part.push('<text x="'+x0+'" y="'+(y0+21)+'" font-size="8" fill="#8b7a5d">每格十年；空白处表示该十年本图尚未录入档案</text>');
+ part.push('</svg>');
+ return part.join('');
+}
+function dossierContent(tab){
+ if(tab==='plates'){
+  return '<p class="dossier-lead">十六座州城的图版：山形、水口与城郭按水乡、海澨、山城、平畴四类地形区分，只作版式示意，不作考古复原。点击图版可跳到该州档案。</p>'+
+   '<div class="plate-grid">'+plateCities.map(record=>'<button class="plate-card" type="button" data-plate="'+record.id+'">'+plateSVG(record.name)+'<b>'+record.name+' · '+record.modern+'</b></button>').join('')+'</div>'+
+   '<p class="chart-src">图版为矢量绘制：远山、水面、城垣、塔与舟车依地形类型布点，同一州的图版每次一致；建筑形制、方位与比例均不作考据。</p>';
+ }
+ if(tab==='census'){
+  const total=row=>censusData.reduce((sum,item)=>sum+(item[row]||0),0);
+  return '<p class="dossier-lead">《元和郡县图志》在同一州下列出开元、元和两组户数。并排看，天宝之后的江南并不平均：苏州是唯一户数上升的州，睦州、越州则大幅下降。</p>'+
+   '<div class="dossier-stats">'+
+    '<div class="dossier-stat"><b>'+fmtNumber(total(1))+'</b><span>开元户 · 十一州合计</span></div>'+
+    '<div class="dossier-stat"><b>'+fmtNumber(total(2))+'</b><span>元和户 · 十三州合计</span></div>'+
+    '<div class="dossier-stat"><b>+48%</b><span>苏州开元至元和增幅</span></div>'+
+   '</div>'+
+   '<div class="dossier-legend"><span><i style="background:#b9a879"></i>开元户</span><span><i style="background:#a34c36"></i>元和户</span></div>'+
+   censusChart()+
+   '<p class="chart-note">条形长度为户数，右侧数字为原书所载户数。池州置于永泰二年（766），无开元户；明州开元户原书阙载，故仅列元和。</p>'+
+   '<p class="chart-src">据《元和郡县图志》<a href="https://zh.wikisource.org/zh-hans/元和郡縣圖志/卷25" target="_blank" rel="noopener">卷二十五</a>（润、常、苏、湖、杭、睦）、<a href="https://zh.wikisource.org/zh-hans/元和郡縣圖志/卷26" target="_blank" rel="noopener">卷二十六</a>（越、婺、衢、明）、<a href="https://zh.wikisource.org/zh-hans/元和郡縣圖志/卷28" target="_blank" rel="noopener">卷二十八</a>（宣、歙、池），维基文库本。</p>';
+ }
+ if(tab==='prefecture'){
+  const series=prefectureSeries();
+  const max=Math.max(...series);
+  return '<p class="dossier-lead">曲线是本站档案中「当年已录入州治点」的数量，不是唐代实有州数。它只反映这套资料何时增补：624 年复置苏、湖，686 年置衢州，697 年睦州迁治，738 年置明州，766 年置池州。</p>'+
+   prefectureChart()+
+   '<p class="chart-note">当前所选年份为 '+Math.round(yearValue())+' 年，对应 '+series[Math.round(yearValue())-618]+' 个州治点；全唐最高 '+max+' 个。曲线跳变处即档案增补的年份，点击时间轴可以看到每年对应的州名。</p>'+
+   '<p class="chart-src">据本站行政区划图层统计（共 '+archiveRecords.filter(record=>record.layer==='boundaries').length+' 条分段记录），非逐年考证的州数。</p>';
+ }
+ if(tab==='decade'){
+  const bins=decadeBins();
+  const events=archiveRecords.filter(record=>record.layer==='events').length;
+  const peopleNodes=people.length;
+  return '<p class="dossier-lead">把事件与人物节点按十年归并，能看到本图的档案集中在三段：唐初平定辅公祏（623–626）、州县设置与改制（686–766）、唐末江淮争夺（887–907）。中间的大片空白不是江南无事，而是尚未录入。</p>'+
+   '<div class="dossier-stats">'+
+    '<div class="dossier-stat"><b>'+events+'</b><span>事件档案</span></div>'+
+    '<div class="dossier-stat"><b>'+peopleNodes+'</b><span>人物节点</span></div>'+
+    '<div class="dossier-stat"><b>'+personNames.length+'</b><span>人物</span></div>'+
+   '</div>'+
+   '<div class="dossier-legend"><span><i style="background:#a34c36"></i>事件</span><span><i style="background:#4c7060"></i>人物节点</span></div>'+
+   decadeChart()+
+   '<p class="chart-note">竖线为当前所选年代。空白年代是这份档案的缺口，也正是下一步该补的地方。</p>'+
+   '<p class="chart-src">据本站「重要历史事件」「人物行迹」两图层统计，每条均有出处。</p>';
+ }
+ return '<p class="dossier-lead">土贡是唐代州级财政的固定名目。原书把「贡」（岁贡方物）与「赋」（按户调取的丝麻布）分开记载，这里是逐州原文的对照，未作归类概括。</p>'+
+  '<table class="tribute"><thead><tr><th>州</th><th>开元贡、赋</th><th>元和贡</th></tr></thead><tbody>'+
+  tributeData.map(row=>'<tr><td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td></tr>').join('')+
+  '</tbody></table>'+
+  '<p class="chart-note">丝织、造纸、果木、药材反复出现；宣州贞元后别进「五色线毯及绫绮等珍物」，原书注「与淮南、两浙相比」，可与越州贞元后别进「异文吴绫、吴朱纱」对读。</p>'+
+  '<p class="chart-src">据《元和郡县图志》卷二十五、二十六、二十八原文，维基文库本；个别字依原书，未改易。</p>';
+}
+function renderDossier(tab){
+ activeDossierTab=tab;
+ for(const button of byId('dossier-tabs').children)button.setAttribute('aria-selected',String(button.dataset.tab===tab));
+ byId('dossier-body').innerHTML=dossierContent(tab);
+}
+function openDossier(tab){
+ const panel=byId('dossier');
+ panel.hidden=false;
+ if(tab)renderDossier(tab);else renderDossier(activeDossierTab);
+}
+function closeDossier(){
+ byId('dossier').hidden=true;
+}
+function dossierSyncYear(){
+ if(byId('dossier').hidden)return;
+ if(activeDossierTab!=='prefecture'&&activeDossierTab!=='decade')return;
+ if(dossierFrame)return;
+ dossierFrame=requestAnimationFrame(()=>{
+  dossierFrame=0;
+  renderDossier(activeDossierTab);
+ });
+}
+for(const [tab,label] of dossierTabs){
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='dossier-tab';
+ button.dataset.tab=tab;
+ button.setAttribute('role','tab');
+ button.setAttribute('aria-selected',String(tab===activeDossierTab));
+ button.textContent=label;
+ button.onclick=()=>renderDossier(tab);
+ byId('dossier-tabs').append(button);
+}
+byId('dossier-close').onclick=()=>{closeDossier();byId('open-dossier').focus();};
+byId('open-dossier').onclick=()=>{byId('dossier').hidden?openDossier():closeDossier();};
+new MutationObserver(()=>dossierSyncYear()).observe(byId('year-display'),{childList:true,characterData:true,subtree:true});
+document.addEventListener('click',event=>{
+ if(byId('dossier').hidden)return;
+ if(event.target.closest('#dossier,#open-dossier,#open-dossier-a'))return;
+ if(event.target.closest('.map-label,.place-row,.map-tools button'))closeDossier();
+});
+
+/* ===== 地物层：山川、湖泽、水道、驿路（示意位置） ===== */
+const featureLayer={
+ mountain:{items:[
+  {name:'天目山',coord:[119.42,30.42]},
+  {name:'茅山',coord:[119.28,31.78]},
+  {name:'黄山',coord:[118.17,30.13]},
+  {name:'九华山',coord:[117.80,30.48]},
+  {name:'会稽山',coord:[120.62,29.92]},
+  {name:'四明山',coord:[121.08,29.72]},
+  {name:'天台山',coord:[121.05,29.20]},
+  {name:'天姥山',coord:[120.90,29.36]}
+ ]},
+ lake:{items:[
+  {name:'太湖',coord:[120.20,31.18]},
+  {name:'练湖',coord:[119.58,32.02]},
+  {name:'钱塘湖',coord:[120.14,30.25]},
+  {name:'镜湖',coord:[120.55,30.02]},
+  {name:'巢湖',coord:[117.56,31.58]}
+ ]},
+ water:{items:[
+  {name:'长江',coord:[118.95,32.14]},
+  {name:'浙江',coord:[120.36,30.12]},
+  {name:'吴淞江',coord:[121.05,31.22]},
+  {name:'娄江',coord:[120.95,31.42]},
+  {name:'新安江',coord:[119.45,29.52]},
+  {name:'婺江',coord:[119.62,29.10]},
+  {name:'剡溪',coord:[120.75,29.55]},
+  {name:'淮水',coord:[119.05,32.70]}
+ ]}
+};
+const featureRoutes=[
+ {name:'江南河',kind:'canal',labelCoord:[120.42,31.50],
+  path:[[119.45,32.21],[119.72,32.05],[119.95,31.78],[120.30,31.55],[120.62,31.31],[120.78,30.92],[120.48,30.46],[120.17,30.24]]},
+ {name:'邗沟',kind:'canal',labelCoord:[119.44,32.62],
+  path:[[119.43,32.40],[119.42,32.60],[119.44,32.78]]},
+ {name:'宣歙道',kind:'road',labelCoord:[118.52,30.34],
+  path:[[118.75,30.95],[118.58,30.42],[118.43,29.87],[119.10,29.95],[119.70,30.10],[120.17,30.24]]},
+ {name:'浙东驿道',kind:'road',labelCoord:[121.06,29.86],
+  path:[[120.58,30.00],[121.00,29.92],[121.54,29.88]]}
+];
+const featureOn={mountain:true,lake:true,water:true,route:true};
+const featureEls=[];
+function buildFeatureLayer(){
+ const host=byId('feature-labels');
+ for(const [kind,set] of Object.entries(featureLayer)){
+  for(const item of set.items){
+   const el=document.createElement('span');
+   el.className='feature-label feature-'+kind;
+   el.dataset.kind=kind;
+   el.textContent=item.name;
+   el.hidden=true;
+   host.append(el);
+   featureEls.push({el,kind,coord:item.coord,w:item.name.length*12+12,h:15});
+  }
+ }
+ for(const route of featureRoutes){
+  const el=document.createElement('span');
+  el.className='feature-label feature-route';
+  el.dataset.kind='route';
+  el.textContent=route.name;
+  el.hidden=true;
+  host.append(el);
+  featureEls.push({el,kind:'route',coord:route.labelCoord,w:route.name.length*11+14,h:15});
+ }
+ for(const [kind,label] of [['mountain','山'],['lake','湖'],['water','水'],['route','路']]){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='feature-toggle';
+  button.textContent=label;
+  button.setAttribute('aria-pressed',String(featureOn[kind]));
+  button.setAttribute('aria-label','显示或隐藏'+label+'地物');
+  button.onclick=()=>{
+   featureOn[kind]=!featureOn[kind];
+   button.setAttribute('aria-pressed',String(featureOn[kind]));
+   updateFeatureOverlay();
+  };
+  byId('feature-toggles').append(button);
+ }
+}
+function updateFeatureOverlay(){
+ if(!terrain||atlasMap.inert||!featureEls.length)return;
+ if(atlasMap.classList.contains('is-city'))return;
+ const panelNode=byId('explorer');
+ const panelOpen=!panelNode.classList.contains('closed');
+ const panel=panelNode.getBoundingClientRect();
+ const header=document.querySelector('.chronicle').getBoundingClientRect();
+ const card=byId('selection');
+ const cardBox=card.hidden?null:card.getBoundingClientRect();
+ const view={left:6,right:innerWidth-8,top:header.bottom+6,bottom:innerHeight-10};
+ const placed=[];
+ for(const cityLabel of byId('map-labels').children){
+  if(cityLabel.hidden)continue;
+  const rect=cityLabel.getBoundingClientRect();
+  if(rect.width>0)placed.push({left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom});
+ }
+ for(const item of featureEls){
+  if(!featureOn[item.kind]){item.el.hidden=true;continue;}
+  const point=projectArchivePoint(item.coord);
+  if(point.z>1||point.z<-1){item.el.hidden=true;continue;}
+  const box={left:point.x-item.w/2,right:point.x+item.w/2,top:point.y-item.h/2,bottom:point.y+item.h/2};
+  const blocked=box.left<view.left||box.right>view.right||box.top<view.top||box.bottom>view.bottom||
+    (panelOpen&&box.left<panel.right+6&&box.right>panel.left&&box.bottom>panel.top&&box.top<panel.bottom)||
+    (cardBox&&boxesOverlap(box,cardBox,8))||
+    placed.some(other=>boxesOverlap(box,other,3));
+  if(blocked){item.el.hidden=true;continue;}
+  placed.push(box);
+  item.el.hidden=false;
+  item.el.style.left=point.x+'px';
+  item.el.style.top=point.y+'px';
+ }
+ const casing=[],canal=[],road=[];
+ for(const route of featureRoutes){
+  if(!featureOn.route)continue;
+  const points=route.path.map(coord=>projectArchivePoint(coord));
+  if(points.some(point=>point.z>1||point.z<-1))continue;
+  let d='M'+points[0].x.toFixed(1)+' '+points[0].y.toFixed(1);
+  for(let index=1;index<points.length;index++)d+='L'+points[index].x.toFixed(1)+' '+points[index].y.toFixed(1);
+  if(route.kind==='canal'){canal.push(d);casing.push(d);}
+  else road.push(d);
+ }
+ byId('feature-canal-casing').setAttribute('d',casing.join(''));
+ byId('feature-canal').setAttribute('d',canal.join(''));
+ byId('feature-road').setAttribute('d',road.join(''));
+}
+buildFeatureLayer();
+
+/* ===== 州城图版：按地理类型生成的青绿版画 ===== */
+const commanderyToPrefecture={丹阳郡:'润州',晋陵郡:'常州',吴郡:'苏州',吴兴郡:'湖州',余杭郡:'杭州',会稽郡:'越州',余姚郡:'明州',东阳郡:'婺州',信安郡:'衢州',新定郡:'睦州',新安郡:'歙州',宣城郡:'宣州',广陵郡:'扬州',永阳郡:'滁州',历阳郡:'和州'};
+const plateStyleOf={润州:'shuixiang',常州:'pingchou',苏州:'shuixiang',湖州:'shuixiang',杭州:'shuixiang',越州:'shuixiang',明州:'haishi',扬州:'haishi',宣州:'shancheng',歙州:'shancheng',睦州:'shancheng',衢州:'shancheng',婺州:'shancheng',池州:'shancheng',滁州:'pingchou',和州:'pingchou'};
+const plateStyleSpec={
+ shuixiang:{peaks:2,peakH:26,waterLine:46,trees:4,boat:true,cart:false,wallH:17},
+ haishi:{peaks:1,peakH:16,waterLine:40,trees:2,boat:true,cart:false,wallH:15},
+ shancheng:{peaks:3,peakH:38,waterLine:48,trees:5,boat:false,cart:true,wallH:15},
+ pingchou:{peaks:1,peakH:12,waterLine:50,trees:6,boat:false,cart:true,wallH:13}
+};
+function plateSeed(text){
+ let h=2166136261;
+ for(const ch of String(text)){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+function plateRng(seed){
+ let s=(seed>>>0)||0x9e3779b9;
+ return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};
+}
+function platePeak(cx,base,width,height,fill){
+ return '<path d="M'+(cx-width/2).toFixed(1)+' '+base.toFixed(1)+
+  'Q'+(cx-width*0.18).toFixed(1)+' '+(base-height*0.58).toFixed(1)+' '+cx.toFixed(1)+' '+(base-height).toFixed(1)+
+  'Q'+(cx+width*0.24).toFixed(1)+' '+(base-height*0.52).toFixed(1)+' '+(cx+width/2).toFixed(1)+' '+base.toFixed(1)+'Z" fill="'+fill+'"/>';
+}
+function platePagoda(x,base){
+ let out='<g stroke="#5c4a34" stroke-width=".55" stroke-linejoin="round">';
+ for(let tier=0;tier<3;tier++){
+  const w=8-tier*1.8,y=base-3-tier*4.4;
+  out+='<path d="M'+(x-w/2).toFixed(1)+' '+y.toFixed(1)+'h'+w.toFixed(1)+'l-1.2 2.6h-'+(w-2.4).toFixed(1)+'z" fill="#7f9e86"/>';
+ }
+ out+='<path d="M'+x.toFixed(1)+' '+(base-17).toFixed(1)+'v-3.4" fill="none"/>';
+ return out+'</g>';
+}
+function plateBoat(x,y,scale){
+ return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+scale+')" stroke="#4a3a26" stroke-width=".5" stroke-linejoin="round">'+
+  '<path d="M-8 0q3.4 3.2 15 0l-2.2-1.4h-10.6z" fill="#8a5a34"/>'+
+  '<path d="M0 -1.4v-7.6" fill="none"/>'+
+  '<path d="M.4 -8.8q4.4 2.2 4.2 7.4l-4.4.2z" fill="#f7efd8"/>'+
+  '</g>';
+}
+function plateCart(x,y,scale){
+ return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+scale+')" stroke="#4a3a26" stroke-width=".55" stroke-linejoin="round">'+
+  '<path d="M-9 -4h8v4h-8z" fill="#f3e6c4"/>'+
+  '<path d="M-9 -4q4-3.4 8 0" fill="none"/>'+
+  '<circle cx="-6.5" cy="0.6" r="1.6" fill="#e7d6ab"/><circle cx="-1.5" cy="0.6" r="1.6" fill="#e7d6ab"/>'+
+  '<path d="M2 -3.2l3-1.6l2 1.6l-2 .8l-1 1.4z" fill="#6b4a33"/>'+
+  '</g>';
+}
+function plateWall(cx,base,width,height){
+ const left=cx-width/2,top=base-height;
+ let out='<rect x="'+left.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+width.toFixed(1)+'" height="'+height.toFixed(1)+'" fill="#e8dcbd" stroke="#5c4a34" stroke-width=".7"/>';
+ const count=Math.round(width/7);
+ for(let index=0;index<count;index++){
+  out+='<rect x="'+(left+2+index*7).toFixed(1)+'" y="'+(top-2.6).toFixed(1)+'" width="3.6" height="2.6" fill="#e8dcbd" stroke="#5c4a34" stroke-width=".55"/>';
+ }
+ out+='<path d="M'+(cx-4).toFixed(1)+' '+base.toFixed(1)+'v-6.4a4 4 0 0 1 8 0v6.4z" fill="#5c4a34"/>';
+ out+='<rect x="'+(left+width*0.16).toFixed(1)+'" y="'+(top+3).toFixed(1)+'" width="4.4" height="5.4" fill="#cbb98a" stroke="#5c4a34" stroke-width=".45"/>';
+ out+='<rect x="'+(left+width*0.74).toFixed(1)+'" y="'+(top+3).toFixed(1)+'" width="4.4" height="5.4" fill="#cbb98a" stroke="#5c4a34" stroke-width=".45"/>';
+ return out;
+}
+function plateSVG(name){
+ const W=200,H=78;
+ const baseName=commanderyToPrefecture[name]||name;
+ const seed=plateSeed(baseName);
+ const rng=plateRng(seed);
+ const spec=plateStyleSpec[plateStyleOf[baseName]||'shuixiang'];
+ const waterY=spec.waterLine;
+ const gid='pg'+seed;
+ const parts=['<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+name+'图版（示意）">'];
+ parts.push('<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2dd"/><stop offset="1" stop-color="#ecdfc0"/></linearGradient></defs>');
+ parts.push('<rect width="'+W+'" height="'+H+'" fill="url(#'+gid+')"/>');
+ for(let index=0;index<spec.peaks;index++){
+  const cx=42+index*62+(rng()-0.5)*16;
+  const width=72+60*rng();
+  const height=spec.peakH*(0.72+0.4*rng());
+  parts.push(platePeak(cx,waterY+1.5,width,height,index%2?'#8fae9b':'#a9c0ad'));
+ }
+ parts.push('<rect x="0" y="'+waterY+'" width="'+W+'" height="'+(H-waterY)+'" fill="#cddcd4"/>');
+ for(let index=0;index<4;index++){
+  const y=waterY+5+index*8;
+  const x0=8+rng()*30;
+  parts.push('<path d="M'+x0.toFixed(1)+' '+(y+(rng()-0.5)*2).toFixed(1)+'q14 '+(3+rng()*2).toFixed(1)+' 30 0t30 0" fill="none" stroke="#93b3a6" stroke-width=".7" opacity=".8"/>');
+ }
+ const wallWidth=44+rng()*12;
+ parts.push(plateWall(104,waterY+1,wallWidth,spec.wallH));
+ const pagodaX=rng()>0.5?104-wallWidth/2-11:104+wallWidth/2+11;
+ parts.push(platePagoda(pagodaX,waterY+1));
+ for(let index=0;index<spec.trees;index++){
+  const x=18+rng()*(W-36);
+  const y=waterY-1;
+  const radius=2.2+rng()*1.6;
+  parts.push('<g fill="#6f8f74" opacity=".95"><rect x="'+(x-0.5).toFixed(1)+'" y="'+(y-3).toFixed(1)+'" width="1" height="3.4" fill="#5c4a34"/><circle cx="'+x.toFixed(1)+'" cy="'+(y-4.6).toFixed(1)+'" r="'+radius.toFixed(1)+'"/></g>');
+ }
+ if(spec.boat){
+  parts.push(plateBoat(30+rng()*30,waterY+13+rng()*8,0.85+rng()*0.3));
+  if(rng()>0.45)parts.push(plateBoat(146+rng()*24,waterY+20+rng()*8,0.7+rng()*0.25));
+ }
+ if(spec.cart){
+  parts.push(plateCart(34+rng()*24,waterY+9+rng()*6,0.9+rng()*0.25));
+  if(rng()>0.5)parts.push(plateCart(150+rng()*20,waterY+14,0.75+rng()*0.2));
+ }
+ parts.push('<rect x="6" y="6" width="11" height="11" rx="1" fill="#a34c36"/>');
+ parts.push('<text x="11.5" y="14.2" font-size="7" font-family="var(--atlas-type)" fill="#f8efd8" text-anchor="middle">'+baseName.charAt(0)+'</text>');
+ parts.push('<text x="'+(W-7)+'" y="13" font-size="7.5" font-family="var(--atlas-type)" fill="#6b5a3e" text-anchor="end" letter-spacing="1">'+baseName+'</text>');
+ parts.push('</svg>');
+ return parts.join('');
+}
+const plateCities=[...new Map(archiveRecords.filter(record=>record.layer==='boundaries'&&record.start<=800&&800<=record.end)
+ .map(record=>[record.name,record])).values()];
+const plateObserver=new MutationObserver(()=>{
+ const card=byId('selection');
+ if(card.hidden||!selectedPlace){return;}
+ if(selectedPlace.layer!=='boundaries'){card.dataset.plate='';return;}
+ if(card.dataset.plate===selectedPlace.id)return;
+ card.dataset.plate=selectedPlace.id;
+ for(const old of card.querySelectorAll('.plate-banner'))old.remove();
+ const banner=document.createElement('div');
+ banner.className='plate-banner';
+ banner.innerHTML=plateSVG(selectedPlace.name)+'<span class="plate-caption">州城图版 · 示意</span>';
+ card.prepend(banner);
+});
+plateObserver.observe(byId('selection'),{childList:true});
+byId('dossier-body').addEventListener('click',event=>{
+ const card=event.target.closest('[data-plate]');
+ if(!card)return;
+ const record=placeById.get(card.dataset.plate);
+ if(record){closeDossier();openArchive(record,true,card);}
+});
+
+/* ===== 历史事件：介绍文本与动效 ===== */
+const eventStories={
+ 'fu-danyang':{背景:'杜伏威入朝长安之后，其旧部仍在江南握有兵权。',经过:'辅公祏以杜伏威名义动员旧部，据丹杨起兵，称帝于江南，控制长江下游数州。',余波:'唐廷以李孝恭、李靖等率军自长江上游东下，战事延至次年。'},
+ 'wuhu':{背景:'唐军沿江东下，辅公祏军以水陆拒守芜湖、梁山一线。',经过:'李孝恭在芜湖方向击败辅公祏军，拔梁山等镇。',余波:'唐军由此打开通向丹杨的水路，江南战局逆转。'},
+ 'danyang':{背景:'芜湖战后，丹杨成为辅公祏的最后据点。',经过:'唐军攻入丹杨，辅公祏弃城东逃。',余波:'江南州县在战后重新归唐，唐廷着手复置州县。'},
+ 'wukang':{背景:'辅公祏自丹杨东逃，经句容、常州南下。',经过:'在武康被当地势力擒获，随后送回丹杨。',余波:'江南平定，唐廷重新整顿州县，为贞观十道奠定基础。'},
+ 'suhu':{背景:'苏州、湖州在战事中曾陷辅公祏军，建置一度中断。',经过:'平定后复置，苏州一度为都督府，湖州重新组织属县。',余波:'江南州县秩序恢复，此后近三十年无大战事。'},
+ 'yangzhou-626':{背景:'隋唐之际"扬州"之名与治所多次变动，江都一度称邗州。',经过:'武德九年，以江都为治所的邗州改名扬州。',余波:'此后"扬州"专指江都，成为江淮漕运与盐利的枢纽。'},
+ 'changzhou-jiangyin':{背景:'唐初在江南增设、省废州县频繁，江阴曾别为一州。',经过:'武德九年废暨州，江阴重新归入常州。',余波:'州县归并之后，常州成为江南河沿线的大州。'},
+ 'ten-circuits':{背景:'唐初州县数目庞杂，需要在上层设置监察区。',经过:'贞观元年分天下为十道，江南道为其中之一。',余波:'道是监察区而非行政实体，但"江南"由此获得制度名称。'},
+ 'quzhou':{背景:'浙西山地的户口与交通渐繁，一州难以兼管。',经过:'唐廷从婺州析出信安、龙丘等地置衢州，治信安一带。',余波:'衢州扼守浙闽赣之间的通道，唐末成为军事要地。'},
+ 'changzhou-changzhou':{背景:'苏州人口增长，附郭一县难以治理。',经过:'万岁通天元年从吴县析置长洲，两县同在州城附近分治。',余波:'附郭两县成为唐宋苏州的常制。'},
+ 'muzhou-move':{背景:'睦州旧治在山间，水陆交通不便。',经过:'据《元和郡县图志》，州治自新安东迁建德。',余波:'治所移至新安江畔，控扼浙西水路，此后沿用至唐末。'},
+ 'fifteen-circuits':{背景:'十道辖区过大，监察难以深入。',经过:'玄宗析为十五道，江南分为东、西两道，江南东道采访使治苏州。',余波:'苏州成为区域行政中心，"江南东道"自此成立。'},
+ 'mingzhou':{背景:'浙东沿海户口增长，海上往来渐多。',经过:'开元二十六年，采访使齐澣奏分越州之鄮县置明州。',余波:'明州成为浙东出海口，后世宁波由此起步。'},
+ 'commandery-reform':{背景:'玄宗改元天宝，对全国建制名称作统一调整。',经过:'天宝元年改州为郡，苏州、杭州、越州分别改称吴郡、余杭郡、会稽郡。',余波:'十余年后乾元复郡为州，州名重新启用。'},
+ 'jz-sails':{背景:'鉴真前五次东渡均告失败，仍在扬州一带筹备。',经过:'天宝十二载，自苏州黄泗浦登日本遣唐使船出海。',余波:'第六次东渡成功，抵日本奈良，成为唐日文化交流的关键人物。'},
+ 'yong-campaign':{背景:'安禄山陷两京，玄宗入蜀，诸王分镇各地。',经过:'永王李璘以平乱为名沿江东下，进入江南。',余波:'肃宗视其为割据，唐廷与永王之间爆发冲突。'},
+ 'yong-yangzhou':{背景:'永王军逼近江淮，广陵一带需要整军应对。',经过:'淮南方面拒守江岸，永王军未能在淮南立足。',余波:'永王败死之后，江南归于肃宗一系控制。'},
+ 'prefecture-restoration':{背景:'天宝改郡之后，战时的军政体系需要重新理顺。',经过:'乾元元年复郡为州，州名重新使用。',余波:'"州—县"二级制稳定下来，沿用至唐末。'},
+ 'chizhou':{背景:'皖南山区在安史之后户口与税源发生变化。',经过:'永泰二年，江西观察使李勉奏置池州，治秋浦。',余波:'池州成为长江南岸一州，与宣、歙同属宣歙观察使。'},
+ 'yan-dictionary':{背景:'颜真卿刺湖州，招集文士，湖州一时文事兴盛。',经过:'在湖州主持编成《韵海镜源》三百六十卷。',余波:'湖州成为中唐江南的著述与书法中心之一。'},
+ 'bi-yangzhou':{背景:'高骈镇淮南日久，军中将佐离心。',经过:'光启三年，毕师铎自高邮起兵攻入广陵。',余波:'广陵陷入长期争夺，江淮漕运随之中断。'},
+ 'gao-killed':{背景:'广陵被围，高骈已失去对军队的控制。',经过:'城破之后高骈遇害。',余波:'淮南无主，杨行密、孙儒等势力相继进入。'},
+ 'yang-first':{背景:'广陵屡易其主，城中粮尽。',经过:'杨行密率军入城，但难以久守。',余波:'此后数年间扬州反复易手，直到 892 年才稳定下来。'},
+ 'wu-sheng':{背景:'钱镠据杭州，需要朝廷名号以统辖部众。',经过:'唐廷在杭州置武胜军，以钱镠为防御使。',余波:'钱镠由地方土豪转为朝廷承认的军镇。'},
+ 'sun-xuan':{背景:'孙儒自淮南南下，围困宣州。',经过:'军中饥疫，杨行密方面获胜，田頵擒孙儒。',余波:'淮南之争由群雄混战转为杨、钱两家对峙。'},
+ 'yang-return':{背景:'孙儒败亡，淮南一时空虚。',经过:'杨行密返回广陵，安排田頵守宣州、安仁义守润州。',余波:'淮南镇成型，为后来的吴国奠基。'},
+ 'tian-xuan':{背景:'宣州处淮南与两浙之间，是要冲。',经过:'杨行密以田頵守宣州。',余波:'宣州纳入淮南军政网络，也埋下日后田頵叛离的伏笔。'},
+ 'an-run':{背景:'润州控长江南岸渡口，与广陵隔江相望。',经过:'杨行密以安仁义守润州。',余波:'润州成为淮南在江南的据点，903 年安仁义据此反叛。'},
+ 'qian-appointed':{背景:'钱镠已据杭州，仍需节度名义以号令两浙。',经过:'唐廷任命钱镠为镇海节度使；胡三省注引《吴越备史》，将镇海军移治杭州系于 898 年。',余波:'钱镠由此取得节度名义，逐步兼并浙东。'},
+ 'dong-yue':{背景:'董昌据越州，与钱镠由同盟转为对手。',经过:'董昌在越州称帝，钱镠与之决裂。',余波:'唐廷命钱镠讨董昌，浙东战事爆发。'},
+ 'dong-defeat':{背景:'钱镠受命讨董昌，浙东成为战场。',经过:'部将顾全武攻取越州，董昌败亡。',余波:'钱镠势力进入浙东，两浙基本归其控制。'},
+ 'wuyong':{背景:'钱镠部曲中外镇兵力不稳。',经过:'徐绾、许再思逼近杭州牙城，钱镠返城，湖州派兵救援。',余波:'钱镠以子为质向田頵求和，杭州之围始解。'},
+ 'tian-death':{背景:'田頵与杨行密决裂，宣州成为双方决战之地。',经过:'台濛围攻宣州，田頵战死。',余波:'宣州重归杨行密，淮南内部重新统一。'},
+ 'qian-aids-run':{背景:'安仁义在润州起兵对抗杨行密。',经过:'杨行密请援，钱镠遣方永珍屯兵润州。',余波:'两浙与淮南短暂合作，润州之乱平定。'},
+ 'wuyue':{背景:'唐亡，后梁建立，南方诸镇需要重新受封。',经过:'开平元年，后梁封钱镠为吴越王。',余波:'唐宋之间的吴越国由此开端。'}
+};
+const eventFxKind={
+ 'fu-danyang':'battle','wuhu':'battle','danyang':'battle','wukang':'battle',
+ 'suhu':'seal','yangzhou-626':'seal','changzhou-jiangyin':'seal','ten-circuits':'seal',
+ 'quzhou':'seal','changzhou-changzhou':'seal','muzhou-move':'move','fifteen-circuits':'seal',
+ 'mingzhou':'seal','commandery-reform':'seal','jz-sails':'voyage','yong-campaign':'battle',
+ 'yong-yangzhou':'battle','prefecture-restoration':'seal','chizhou':'seal','yan-dictionary':'ink',
+ 'bi-yangzhou':'battle','gao-killed':'battle','yang-first':'battle','wu-sheng':'seal',
+ 'sun-xuan':'battle','yang-return':'battle','tian-xuan':'seal','an-run':'seal',
+ 'qian-appointed':'seal','dong-yue':'battle','dong-defeat':'battle','wuyong':'battle',
+ 'tian-death':'battle','qian-aids-run':'battle','wuyue':'seal'
+};
+const FX_NS='http://www.w3.org/2000/svg';
+let fxTimer=null;
+function ensureEventFx(){
+ let svg=byId('event-fx');
+ if(svg)return svg;
+ svg=document.createElementNS(FX_NS,'svg');
+ svg.id='event-fx';
+ svg.setAttribute('aria-hidden','true');
+ const defs=document.createElementNS(FX_NS,'defs');
+ defs.innerHTML='<marker id="fx-arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">'+
+  '<path d="M0 0L10 5L0 10z" fill="#a34c36"/></marker>';
+ svg.append(defs);
+ byId('atlas-map').append(svg);
+ return svg;
+}
+function fxRing(x,y,r,ry,delay,cls){
+ return '<circle class="fx-ring '+(cls||'')+'" cx="'+x+'" cy="'+y+'" r="'+r+'" style="animation-delay:'+delay+'ms"/>';
+}
+function playEventEffect(record){
+ if(!record||!record.coordinates||!terrain)return;
+ const svg=ensureEventFx();
+ for(const old of svg.querySelectorAll('.fx'))old.remove();
+ const point=projectArchivePoint(record.coordinates);
+ const x=point.x.toFixed(1),y=point.y.toFixed(1);
+ const kind=eventFxKind[record.id]||'battle';
+ let body='';
+ const sparks=[];
+ for(let index=0;index<7;index++){
+  const angle=(Math.PI*2*index)/7-0.5;
+  const distance=26+index*4;
+  sparks.push('<circle class="fx-spark" cx="'+x+'" cy="'+y+'" r="'+(1.6+index%2)+'" style="--dx:'+
+   (Math.cos(angle)*distance).toFixed(1)+'px;--dy:'+(Math.sin(angle)*distance*0.7).toFixed(1)+'px;animation-delay:'+(index*45)+'ms"/>');
+ }
+ if(kind==='battle'){
+  const fromX=(Number(x)-86).toFixed(1),fromY=(Number(y)+54).toFixed(1);
+  body+='<path class="fx-arrow" d="M'+fromX+' '+fromY+'Q'+(Number(x)-44).toFixed(1)+' '+(Number(y)+18).toFixed(1)+' '+x+' '+y+'" marker-end="url(#fx-arrow-head)"/>';
+  body+=fxRing(x,y,78,0,120,'')+fxRing(x,y,52,0,320,'gold');
+  body+=sparks.join('');
+ }else if(kind==='seal'){
+  body+='<g class="fx-seal" style="transform-box:fill-box;transform-origin:center">'+
+   '<rect x="'+(Number(x)-15).toFixed(1)+'" y="'+(Number(y)-15).toFixed(1)+'" width="30" height="30" rx="3" fill="#a34c36" opacity=".92"/>'+
+   '<text x="'+x+'" y="'+(Number(y)+4).toFixed(1)+'" font-size="9.5" font-family="var(--atlas-type)" fill="#f8efd8" text-anchor="middle" letter-spacing=".5">'+
+   chineseYear(record.start)+'</text></g>';
+  body+=fxRing(x,y,86,0,0,'gold');
+ }else if(kind==='move'){
+  body+='<path class="fx-arrow" d="M'+(Number(x)-70).toFixed(1)+' '+(Number(y)+30).toFixed(1)+'Q'+(Number(x)-30).toFixed(1)+' '+(Number(y)-32).toFixed(1)+' '+x+' '+y+'" marker-end="url(#fx-arrow-head)"/>';
+  body+='<path class="fx-flag" d="M'+x+' '+y+'l0 -18l12 5l-12 5z"/>';
+  body+=fxRing(x,y,64,0,200,'jade');
+ }else if(kind==='voyage'){
+  body+='<path class="fx-arrow" d="M'+(Number(x)-96).toFixed(1)+' '+(Number(y)+34).toFixed(1)+'Q'+(Number(x)-40).toFixed(1)+' '+(Number(y)+46).toFixed(1)+' '+x+' '+y+'" marker-end="url(#fx-arrow-head)"/>';
+  body+='<path class="fx-flag" d="M'+x+' '+y+'l-13 -7l13 -7z"/>';
+  body+=fxRing(x,y,70,0,120,'jade')+fxRing(x,y,100,0,320,'gold');
+ }else{
+  body+='<circle class="fx-ring" cx="'+x+'" cy="'+y+'" r="42" style="stroke-width:9;stroke-opacity:.22;animation-delay:0ms"/>'+
+   '<circle class="fx-ring gold" cx="'+x+'" cy="'+y+'" r="26" style="animation-delay:180ms"/>';
+  body+=sparks.slice(0,4).join('');
+ }
+ const group=document.createElementNS(FX_NS,'g');
+ group.setAttribute('class','fx fx-'+kind);
+ group.innerHTML=body;
+ svg.append(group);
+ clearTimeout(fxTimer);
+ fxTimer=setTimeout(()=>{group.remove();},2500);
+}
+function decorateSelection(record){
+ if(!window.__atlasEventStories)return;
+ const card=byId('selection');
+ if(!record||card.hidden)return;
+ if(record.layer!=='events'){card.dataset.story='';return;}
+ if(card.dataset.story===record.id)return;
+ card.dataset.story=record.id;
+ for(const old of card.querySelectorAll('.event-story'))old.remove();
+ const story=eventStories[record.id];
+ if(story){
+  const block=document.createElement('div');
+  block.className='event-story';
+  block.innerHTML='<h4>背景</h4><p>'+story.背景+'</p>'+
+   '<h4>经过</h4><p>'+story.经过+'</p>'+
+   '<h4>余波</h4><p>'+story.余波+'</p>'+
+   '<p class="event-story-src">叙述据本条档案与所引史籍卷次整理，未逐字引录原文；年份与地点以档案所标为准。</p>';
+  const title=card.querySelector('strong');
+  if(title)title.after(block);else card.append(block);
+  const body=[...card.children].find(node=>node.tagName==='P');
+  if(body)body.hidden=true;
+ }
+ clearTimeout(playEventEffect.timer);
+ playEventEffect.timer=setTimeout(()=>playEventEffect(record),620);
+}
+window.__atlasEventStories=Object.keys(eventStories).length;
+/* ===== 历史事件：三维现场 ===== */
+const EVENT_GEO=new Map();
+function eventGeo(key,build){
+  let geo=EVENT_GEO.get(key);
+  if(!geo){
+    geo=build();
+    cityShade(geo,.34);
+    EVENT_GEO.set(key,geo);
+  }
+  return geo;
+}
+const eventDioramaCache=new Map();
+function eventDioramaRecord(record){
+  let copy=eventDioramaCache.get(record.id);
+  if(!copy){
+    copy={...record,layer:'events',eventFx:eventFxKind[record.id]||'battle'};
+    eventDioramaCache.set(record.id,copy);
+  }
+  return copy;
+}
+// 按事件类型在城郭外摆开实体：旌旗、营帐、战船、印碑、车马、书案
+function addEventDiorama(context){
+  const {root,record,probe,add,tick,rnd,shadeOf,viewAngle}=context;
+  const fx=record.eventFx||'battle';
+  const face=Math.PI/2-viewAngle;
+  // 城郭四周取落点：临水的一侧留给水面，实体摆在能看见的干地上
+  const ringSpots=(radius,wet)=>{
+    const list=[];
+    for(let i=0;i<24;i++){
+      const angle=i/24*Math.PI*2;
+      const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+      const spot=probe(x,z);
+      if(spot.wet!==wet)continue;
+      list.push({x,z,y:spot.y,angle,facing:Math.cos(angle-viewAngle)});
+    }
+    return list.sort((a,b)=>b.facing-a.facing);
+  };
+  const takeSpots=(count,radii,wet)=>{
+    const picked=[];
+    for(const radius of radii){
+      for(const spot of ringSpots(radius,wet)){
+        if(picked.length>=count)return picked;
+        if(picked.some(item=>Math.hypot(item.x-spot.x,item.z-spot.z)<.6))continue;
+        picked.push(spot);
+      }
+    }
+    return picked;
+  };
+  const groupAt=(x,y,z,ry)=>{
+    const group=new THREE.Group();
+    group.position.set(x,y,z);
+    group.rotation.y=ry||0;
+    root.add(group);
+    return group;
+  };
+  const flagGeo=eventGeo('flag',()=>new THREE.PlaneGeometry(1,1,4,3));
+  const wheelGeo=eventGeo('wheel',()=>{
+    const geometry=new THREE.CylinderGeometry(.5,.5,.12,14);
+    geometry.rotateZ(Math.PI/2);
+    return geometry;
+  });
+  const banner=(spot,scale,color)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face+(rnd()-.5)*.3);
+    add(group,CITY_GEO.post,shadeOf("#5a4130"),0,.62*scale,0,.05*scale,1.24*scale,.05*scale);
+    const flag=new THREE.Mesh(flagGeo,cityMat(color));
+    flag.position.set(.32*scale,1.02*scale,0);
+    flag.scale.set(.6*scale,.9*scale,1);
+    group.add(flag);
+    const phase=rnd()*6.28;
+    tick.push(time=>{
+      const t=time*.0012;
+      flag.rotation.y=Math.sin(t+phase)*.22;
+      flag.position.y=1.02*scale+Math.sin(t*1.9+phase)*.012;
+    });
+  };
+  const tent=(spot,scale)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,rnd()*.8);
+    add(group,CITY_GEO.cone,shadeOf("#d3c6a6"),0,.36*scale,0,.38*scale,.54*scale,.38*scale);
+    add(group,CITY_GEO.post,shadeOf("#8d7c5c"),0,.07*scale,0,.42*scale,.14*scale,.42*scale);
+    add(group,CITY_GEO.box,shadeOf("#5c4c38"),0,.11*scale,.34*scale,.14*scale,.2*scale,.03*scale);
+    add(group,CITY_GEO.post,shadeOf("#6b533a"),0,.64*scale,0,.016*scale,.22*scale,.016*scale);
+    const flag=new THREE.Mesh(flagGeo,cityMat("#a34c36"));
+    flag.position.set(.01*scale,.7*scale,0);
+    flag.scale.set(.24*scale,.16*scale,1);
+    group.add(flag);
+    tick.push(time=>{flag.rotation.y=Math.sin(time*.0016+spot.x)*.3;});
+  };
+  const drum=(spot)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face);
+    const body=add(group,CITY_GEO.post,shadeOf("#a34c36"),0,.19,0,.38,.32,.38);
+    add(group,CITY_GEO.box,shadeOf("#5c3a28"),0,.36,0,.48,.04,.48);
+    add(group,CITY_GEO.box,shadeOf("#5c3a28"),0,.05,0,.48,.04,.48);
+    const phase=rnd()*6.28;
+    tick.push(time=>{body.rotation.y=Math.sin(time*.0014+phase)*.12;});
+  };
+  const ladder=(spot,scale)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face+Math.PI);
+    group.scale.setScalar(scale||.72);
+    for(const side of [-1,1]){
+      const rail=add(group,CITY_GEO.box,shadeOf("#7a5836"),side*.16,.66,0,
+        .05,1.5,.05);
+      rail.rotation.x=.42;
+    }
+    for(let i=0;i<6;i++){
+      const rung=add(group,CITY_GEO.box,shadeOf("#8d6a44"),0,.18+i*.22,i*.1,
+        .33,.032,.036);
+      rung.rotation.x=.42;
+    }
+  };
+  const stele=(spot,sealColor)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face);
+    add(group,CITY_GEO.box,shadeOf("#8e8b78"),0,.06,0,.56,.12,.34);
+    add(group,CITY_GEO.box,shadeOf("#bcb8a3"),0,.6,0,.36,.96,.15);
+    add(group,CITY_GEO.box,shadeOf("#a9a58f"),0,1.1,0,.46,.1,.22);
+    const seal=new THREE.Mesh(flagGeo,cityMat(sealColor||"#a34c36"));
+    seal.position.set(0,.66,.083);
+    seal.scale.set(.2,.2,1);
+    group.add(seal);
+  };
+  const lantern=(spot)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face);
+    add(group,CITY_GEO.post,shadeOf("#5a4130"),0,.4,0,.05,.8,.05);
+    add(group,CITY_GEO.box,shadeOf("#a34c36"),0,.88,0,.2,.3,.2);
+    add(group,CITY_GEO.box,shadeOf("#f0dfb4"),0,.72,0,.15,.03,.15);
+  };
+  const cart=(spot,scale)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face+Math.PI/2+(rnd()-.5)*.2);
+    add(group,CITY_GEO.box,shadeOf("#8a6a45"),0,.28*scale,0,.7*scale,.14*scale,.4*scale);
+    add(group,CITY_GEO.box,shadeOf("#cbb98a"),0,.44*scale,0,.5*scale,.2*scale,.32*scale);
+    add(group,CITY_GEO.box,shadeOf("#6b4a33"),.34*scale,.5*scale,0,.18*scale,.1*scale,.3*scale);
+    for(const side of [-1,1]){
+      add(group,wheelGeo,shadeOf("#4f3a26"),-.14*scale,.22*scale,side*.24*scale,
+        .42*scale,.42*scale,.42*scale);
+    }
+    add(group,CITY_GEO.post,shadeOf("#5a4130"),.46*scale,.42*scale,0,
+      .03*scale,.8*scale,.03*scale);
+  };
+  const horse=(spot,scale)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face+Math.PI/2);
+    add(group,CITY_GEO.box,shadeOf("#6c5033"),0,.34*scale,0,.44*scale,.2*scale,.17*scale);
+    add(group,CITY_GEO.box,shadeOf("#6c5033"),.24*scale,.46*scale,0,.14*scale,.26*scale,.12*scale);
+    add(group,CITY_GEO.box,shadeOf("#5a4028"),.36*scale,.55*scale,0,.16*scale,.1*scale,.1*scale);
+    add(group,CITY_GEO.box,shadeOf("#3f2c1c"),-.26*scale,.42*scale,0,.06*scale,.26*scale,.05*scale);
+    for(const dx of [-.15,.15])for(const dz of [-.06,.06]){
+      add(group,CITY_GEO.box,shadeOf("#5a4028"),dx*scale,.16*scale,dz*scale,
+        .05*scale,.32*scale,.05*scale);
+    }
+  };
+  const junk=(spot,scale)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face+Math.PI/2+(rnd()-.5)*.5);
+    add(group,CITY_GEO.box,shadeOf("#4a3423"),0,.06*scale,0,1.1*scale,.13*scale,.32*scale);
+    add(group,CITY_GEO.box,shadeOf("#4a3423"),.5*scale,.13*scale,0,.34*scale,.12*scale,.24*scale);
+    add(group,CITY_GEO.box,shadeOf("#3f4f47"),-.2*scale,.22*scale,0,.36*scale,.18*scale,.28*scale);
+    add(group,CITY_GEO.post,shadeOf("#5a4130"),.06*scale,.72*scale,0,
+      .022*scale,1.2*scale,.022*scale);
+    add(group,CITY_GEO.post,shadeOf("#5a4130"),-.5*scale,.52*scale,0,
+      .018*scale,.82*scale,.018*scale);
+    const sail=new THREE.Mesh(CITY_GEO.sail,CITY_SAIL_MAT);
+    sail.position.set(.06*scale,.62*scale,0);
+    sail.scale.set(.55*scale,.62*scale,1);
+    sail.rotation.y=Math.PI/2;
+    group.add(sail);
+    const sail2=new THREE.Mesh(CITY_GEO.sail,CITY_SAIL_MAT);
+    sail2.position.set(-.5*scale,.42*scale,0);
+    sail2.scale.set(.38*scale,.42*scale,1);
+    sail2.rotation.y=Math.PI/2;
+    group.add(sail2);
+    const flag=new THREE.Mesh(flagGeo,cityMat("#a34c36"));
+    flag.position.set(.06*scale,1.2*scale,0);
+    flag.scale.set(.22*scale,.28*scale,1);
+    group.add(flag);
+    tick.push(time=>{
+      const t=time*.0012;
+      group.position.y=spot.y+.05+Math.sin(t+spot.x)*.02;
+      group.rotation.z=Math.sin(t*.8+spot.z)*.03;
+      flag.rotation.y=Math.sin(t*1.4)*.25;
+    });
+  };
+  const desk=(spot)=>{
+    if(!spot)return;
+    const group=groupAt(spot.x,spot.y,spot.z,face);
+    add(group,CITY_GEO.box,shadeOf("#8a6a45"),0,.3,0,.62,.06,.34);
+    for(const dx of [-.24,.24]){
+      add(group,CITY_GEO.box,shadeOf("#6b4a33"),dx,.15,0,.06,.3,.3);
+    }
+    add(group,CITY_GEO.box,shadeOf("#3a2a1d"),0,.36,-.05,.2,.04,.14);
+    add(group,CITY_GEO.post,shadeOf("#efe2c0"),.12,.46,.02,.02,.2,.02);
+    add(group,CITY_GEO.box,shadeOf("#f3e7c8"),-.14,.38,.02,.26,.03,.18);
+  };
+  const ground=takeSpots(8,[2.15,2.45,2.75,3.05],false);
+  if(fx==='battle'){
+    ground.slice(0,4).forEach((spot,index)=>banner(spot,index%2?0.54:0.62,"#a34c36"));
+    tent(ground[4],.8);
+    tent(ground[5],.72);
+    ladder(ground[6],.72);
+    drum(ground[7]);
+  }else if(fx==='voyage'){
+    const water=takeSpots(2,[2.35,2.8,3.2],true);
+    water.forEach((spot,index)=>junk(spot,index?0.86:1.05));
+    banner(ground[0],.62,"#a34c36");
+    banner(ground[2],.54,"#c9b382");
+  }else if(fx==='move'){
+    cart(ground[0],.95);
+    horse(ground[1],.9);
+    horse(ground[2],.84);
+    banner(ground[3],.58,"#c9b382");
+    banner(ground[5],.54,"#a34c36");
+  }else if(fx==='ink'){
+    stele(ground[0],"#5c3a28");
+    desk(ground[1]);
+    banner(ground[2],.58,"#c9b382");
+    banner(ground[4],.54,"#a34c36");
+  }else{
+    stele(ground[0],"#a34c36");
+    lantern(ground[1]);
+    lantern(ground[2]);
+    banner(ground[3],.6,"#c9b382");
+    banner(ground[5],.56,"#a34c36");
+  }
+}
+
+/* ===== 人物行迹：三维唐船 ===== */
+var journeyBoat={group:null,visible:false,y:0,heading:0,targetHeading:0,lastX:0,lastZ:0,
+  wake:[],bow:[],flag:null,frameAt:0,wakeAt:0,wakeX:0,wakeZ:0,foam:null,shade:null};
+function boatFoamTexture(){
+  if(journeyBoat.foam)return journeyBoat.foam;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=128;
+  const context=canvas.getContext('2d');
+  const gradient=context.createRadialGradient(64,64,4,64,64,62);
+  gradient.addColorStop(0,'rgba(255,253,242,.95)');
+  gradient.addColorStop(.46,'rgba(250,245,228,.42)');
+  gradient.addColorStop(1,'rgba(248,243,226,0)');
+  context.fillStyle=gradient;
+  context.fillRect(0,0,128,128);
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  journeyBoat.foam=texture;
+  return texture;
+}
+function boatWakeTexture(){
+  if(journeyBoat.wakeTexture)return journeyBoat.wakeTexture;
+  const canvas=document.createElement('canvas');
+  canvas.width=256;canvas.height=128;
+  const context=canvas.getContext('2d');
+  const along=context.createLinearGradient(0,0,256,0);
+  along.addColorStop(0,'rgba(255,255,255,0)');
+  along.addColorStop(.4,'rgba(255,255,255,.3)');
+  along.addColorStop(.82,'rgba(255,255,255,.72)');
+  along.addColorStop(1,'rgba(255,255,255,.88)');
+  context.fillStyle=along;
+  context.fillRect(0,0,256,128);
+  const across=context.createLinearGradient(0,0,0,128);
+  across.addColorStop(0,'rgba(0,0,0,0)');
+  across.addColorStop(.42,'rgba(0,0,0,1)');
+  across.addColorStop(.58,'rgba(0,0,0,1)');
+  across.addColorStop(1,'rgba(0,0,0,0)');
+  context.globalCompositeOperation='destination-in';
+  context.fillStyle=across;
+  context.fillRect(0,0,256,128);
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  journeyBoat.wakeTexture=texture;
+  return texture;
+}
+function boatShadowTexture(){
+  if(journeyBoat.shade)return journeyBoat.shade;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=128;
+  const context=canvas.getContext('2d');
+  const gradient=context.createRadialGradient(64,64,8,64,64,62);
+  gradient.addColorStop(0,'rgba(18,26,20,.52)');
+  gradient.addColorStop(.55,'rgba(18,26,20,.24)');
+  gradient.addColorStop(1,'rgba(18,26,20,0)');
+  context.fillStyle=gradient;
+  context.fillRect(0,0,128,128);
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  journeyBoat.shade=texture;
+  return texture;
+}
+// 平底方首方尾、舷侧外张；船首船尾上翘
+function tangHullGeometry(){
+  const length=3.2,beam=.96,segments=18;
+  const position=[],color=[],index=[];
+  const sections=[];
+  for(let i=0;i<=segments;i++){
+    const u=i/segments*2-1;
+    const halfWidth=beam*.5*(.6+.4*Math.pow(Math.cos(u*Math.PI/2),.8));
+    const halfBottom=halfWidth*.74;
+    const rise=u>0?1.06:.92;
+    const top=.36+.3*Math.pow(Math.abs(u),2.7)*rise;
+    const bottom=-.2+.16*u*u;
+    sections.push({x:u*length*.5,halfWidth,halfBottom,top,bottom});
+  }
+  const push=(x,y,z)=>{
+    position.push(x,y,z);
+    const value=.72+.26*Math.min(1,Math.max(0,(y+.2)/.75));
+    color.push(value,value,value);
+    return position.length/3-1;
+  };
+  const ring=sections.map(section=>[
+    push(section.x,section.top,-section.halfWidth),
+    push(section.x,section.bottom,-section.halfBottom),
+    push(section.x,section.bottom,section.halfBottom),
+    push(section.x,section.top,section.halfWidth)
+  ]);
+  for(let i=0;i<segments;i++){
+    const a=ring[i],b=ring[i+1];
+    index.push(a[0],a[1],b[1],a[0],b[1],b[0]);
+    index.push(a[1],a[2],b[2],a[1],b[2],b[1]);
+    index.push(a[2],a[3],b[3],a[2],b[3],b[2]);
+  }
+  const first=ring[0],last=ring[segments];
+  index.push(first[0],first[2],first[1],first[0],first[3],first[2]);
+  index.push(last[0],last[1],last[2],last[0],last[2],last[3]);
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+function tangSailGeometry(width,height){
+  const geometry=new THREE.PlaneGeometry(width,height,6,4);
+  const position=geometry.attributes.position;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i);
+    position.setZ(i,Math.cos(x/width*Math.PI)*.1+Math.sin((y/height+.5)*Math.PI)*.02);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+function buildTangBoat(){
+  const group=new THREE.Group();
+  group.visible=false;
+  const add=(parent,geometry,hex,x,y,z,sx,sy,sz,ry)=>{
+    const mesh=new THREE.Mesh(geometry,cityMat(hex));
+    mesh.position.set(x,y,z);
+    mesh.scale.set(sx,sy,sz);
+    if(ry)mesh.rotation.y=ry;
+    parent.add(mesh);
+    return mesh;
+  };
+  const sailMaterial=new THREE.MeshBasicMaterial({color:new THREE.Color("#f6ecd2"),side:THREE.DoubleSide});
+  // 船身
+  group.add(new THREE.Mesh(tangHullGeometry(),
+    new THREE.MeshBasicMaterial({vertexColors:true,color:new THREE.Color("#8a6040"),side:THREE.DoubleSide})));
+  add(group,CITY_GEO.box,"#c9b184",0,.31,0,2.0,.05,.62);
+  add(group,CITY_GEO.box,"#6b4a33",0,.34,.43,1.95,.06,.07);
+  add(group,CITY_GEO.box,"#6b4a33",0,.34,-.43,1.95,.06,.07);
+  // 艉楼
+  add(group,CITY_GEO.box,"#efe3c6",-1.0,.48,0,.74,.34,.6);
+  add(group,CITY_GEO.box,"#6b4a33",-1.0,.34,0,.78,.06,.64);
+  add(group,CITY_GEO.roof,"#3f4f47",-1.0,.7,0,.92,.24,.76);
+  add(group,CITY_GEO.box,"#5a4130",-.64,.45,0,.04,.3,.22);
+  // 主桅硬帆：横格分明
+  const main=new THREE.Group();
+  main.position.set(.18,.31,0);
+  main.rotation.y=Math.PI/2;
+  group.add(main);
+  add(main,CITY_GEO.post,"#5a4130",0,.92,0,.07,1.86,.07);
+  add(main,CITY_GEO.box,"#6b4a33",0,1.78,.02,1.16,.06,.06);
+  const mainSail=new THREE.Mesh(tangSailGeometry(1.08,1.28),sailMaterial);
+  mainSail.position.set(0,1.06,.06);
+  main.add(mainSail);
+  for(let i=0;i<6;i++){
+    add(main,CITY_GEO.box,"#b7a077",0,.5+i*.21,.11,1.1,.024,.022);
+  }
+  // 前桅小帆
+  const fore=new THREE.Group();
+  fore.position.set(-.56,.31,0);
+  fore.rotation.y=Math.PI/2;
+  group.add(fore);
+  add(fore,CITY_GEO.post,"#5a4130",0,.62,0,.06,1.26,.06);
+  add(fore,CITY_GEO.box,"#6b4a33",0,1.22,.02,.92,.05,.05);
+  const foreSail=new THREE.Mesh(tangSailGeometry(.84,.92),sailMaterial);
+  foreSail.position.set(0,.72,.06);
+  fore.add(foreSail);
+  for(let i=0;i<4;i++){
+    add(fore,CITY_GEO.box,"#b7a077",0,.36+i*.19,.1,.86,.022,.02);
+  }
+  // 桅顶红旗
+  const flag=new THREE.Mesh(eventGeo('flag',()=>new THREE.PlaneGeometry(1,1,4,3)),cityMat("#a34c36"));
+  flag.position.set(.18,2.24,0);
+  flag.scale.set(.34,.22,1);
+  group.add(flag);
+  journeyBoat.flag=flag;
+  // 舵与橹
+  const rudder=add(group,CITY_GEO.box,"#4a3221",-1.5,-.02,0,.26,.52,.06);
+  rudder.rotation.z=-.12;
+  for(const side of [-1,1]){
+    const oar=add(group,CITY_GEO.box,"#8d6a44",.5,.24,side*.42,.06,.04,1.1);
+    oar.rotation.y=side*.34;
+    oar.rotation.x=side*.12;
+  }
+  // 舟人
+  for(const [x,z] of [[-.78,.14],[-.52,-.16]]){
+    add(group,CITY_GEO.post,"#4a3b2c",x,.44,z,.07,.24,.07);
+    add(group,CITY_GEO.blob,"#d8c39a",x,.585,z,.055,.06,.055);
+  }
+  // 尾迹与船首浪
+  const wake=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+    new THREE.MeshBasicMaterial({map:boatWakeTexture(),transparent:true,opacity:.5,depthWrite:false}));
+  wake.rotation.x=-Math.PI/2;
+  wake.position.set(-3.85,.028,0);
+  wake.scale.set(4.2,1.45,1);
+  group.add(wake);
+  for(const side of [-1,1]){
+    const material=new THREE.MeshBasicMaterial({map:boatFoamTexture(),transparent:true,
+      opacity:.34,depthWrite:false});
+    const foam=new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);
+    foam.rotation.x=-Math.PI/2;
+    foam.position.set(1.34,.032,side*.26);
+    group.add(foam);
+    journeyBoat.bow.push({mesh:foam,material,phase:side>0?0:1.9,w:.94,h:.5});
+  }
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.8),
+    new THREE.MeshBasicMaterial({map:boatShadowTexture(),transparent:true,opacity:.22,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;
+  shadow.position.y=.01;
+  shadow.renderOrder=2;
+  group.add(shadow);
+  // 尾迹泡沫池
+  for(let i=0;i<10;i++){
+    const material=new THREE.MeshBasicMaterial({map:boatFoamTexture(),transparent:true,
+      opacity:0,depthWrite:false});
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);
+    mesh.rotation.x=-Math.PI/2;
+    mesh.visible=false;
+    scene.add(mesh);
+    journeyBoat.wake.push({mesh,material,life:-1});
+  }
+  scene.add(group);
+  journeyBoat.group=group;
+}
+// 船行水面：把航点吸附到最近的水道或海面
+function snapBoatWater(world){
+  const [lon,lat]=toGeo(world.x,world.z);
+  const fallback=geoToWorld(lon,lat);
+  if(!modernMask)return fallback;
+  if(maskAt(modernMask,lon,lat)>.42||seaAt(lon,lat))return fallback;
+  for(const radius of [.15,.3,.5,.8,1.2,1.8,2.6]){
+    for(let i=0;i<10;i++){
+      const angle=i/10*Math.PI*2+radius;
+      const x=world.x+Math.cos(angle)*radius,z=world.z+Math.sin(angle)*radius;
+      const [lo,la]=toGeo(x,z);
+      if(maskAt(modernMask,lo,la)>.45||seaAt(lo,la))return geoToWorld(lo,la);
+    }
+  }
+  return fallback;
+}
+function showJourneyBoat(world,visible){
+  if(typeof journeyBoat==="undefined"||!journeyBoat)return;
+  if(!visible||!world||!terrain){
+    if(journeyBoat.group)journeyBoat.group.visible=false;
+    journeyBoat.visible=false;
+    return;
+  }
+  if(!journeyBoat.group)buildTangBoat();
+  const boat=journeyBoat.group;
+  const target=snapBoatWater(world);
+  const wasVisible=journeyBoat.visible;
+  if(wasVisible){
+    const dx=target.x-boat.position.x,dz=target.z-boat.position.z;
+    if(Math.hypot(dx,dz)>1.6){
+      boat.position.x=target.x;
+      boat.position.z=target.z;
+    }else{
+      boat.position.x+=dx*.42;
+      boat.position.z+=dz*.42;
+    }
+  }else{
+    boat.position.x=target.x;
+    boat.position.z=target.z;
+    journeyBoat.lastX=target.x;
+    journeyBoat.lastZ=target.z;
+    journeyBoat.heading=journeyBoat.targetHeading;
+  }
+  const movedX=boat.position.x-journeyBoat.lastX,movedZ=boat.position.z-journeyBoat.lastZ;
+  if(Math.hypot(movedX,movedZ)>.004){
+    journeyBoat.targetHeading=Math.atan2(-movedZ,movedX);
+  }
+  let delta=journeyBoat.targetHeading-journeyBoat.heading;
+  while(delta>Math.PI)delta-=Math.PI*2;
+  while(delta<-Math.PI)delta+=Math.PI*2;
+  journeyBoat.heading+=delta*(wasVisible?.14:1);
+  boat.rotation.y=journeyBoat.heading;
+  journeyBoat.lastX=boat.position.x;
+  journeyBoat.lastZ=boat.position.z;
+  const water=Math.max(0,target.y)+.03;
+  journeyBoat.y=water;
+  boat.position.y=water;
+  // 行迹镜头常在数百单位外，船按距离缩放，保持图例般的可读大小
+  const distance=camera.position.distanceTo(boat.position);
+  const scale=THREE.MathUtils.clamp(distance*.024,1.5,7);
+  journeyBoat.scale=scale;
+  boat.scale.setScalar(scale);
+  boat.visible=true;
+  journeyBoat.visible=true;
+}
+function updateJourneyBoat(time){
+  if(typeof journeyBoat==="undefined"||!journeyBoat)return;
+  const boat=journeyBoat.group;
+  if(!boat)return;
+  const dt=Math.min(90,Math.max(8,time-(journeyBoat.frameAt||time)));
+  journeyBoat.frameAt=time;
+  if(!journeyBoat.visible){
+    for(const puff of journeyBoat.wake)puff.mesh.visible=false;
+    return;
+  }
+  if(!reducedMotion.matches){
+    const t=time*.001;
+    boat.position.y=journeyBoat.y+Math.sin(t*1.25)*.022;
+    boat.rotation.z=Math.sin(t*.85)*.028;
+    boat.rotation.x=Math.sin(t*.62+1.1)*.012;
+    for(const foam of journeyBoat.bow){
+      const k=.5+.5*Math.sin(t*2.6+foam.phase);
+      foam.mesh.scale.set(foam.w*(.85+k*.3),foam.h*(.85+k*.35),1);
+      foam.material.opacity=.26+k*.26;
+    }
+    if(journeyBoat.flag)journeyBoat.flag.rotation.y=Math.sin(t*2.2)*.32;
+  }
+  const distance=Math.hypot(boat.position.x-journeyBoat.wakeX,boat.position.z-journeyBoat.wakeZ);
+  if(distance>.03){
+    journeyBoat.wakeAt+=dt;
+    if(journeyBoat.wakeAt>210){
+      journeyBoat.wakeAt=0;
+      const puff=journeyBoat.wake.find(item=>item.life<0);
+      if(puff){
+        const forward={x:Math.cos(journeyBoat.heading),z:-Math.sin(journeyBoat.heading)};
+        const side={x:-forward.z,z:forward.x};
+        const scale=journeyBoat.scale||2;
+        const drift=(Math.random()-.5)*.55*scale;
+        puff.life=0;
+        puff.mesh.visible=true;
+        puff.mesh.position.set(
+          boat.position.x-forward.x*1.45*scale+side.x*drift,
+          journeyBoat.y+.03,
+          boat.position.z-forward.z*1.45*scale+side.z*drift);
+        const size=(.7+Math.random()*.3)*(journeyBoat.scale||2)*.55;
+        puff.mesh.scale.set(size,size,1);
+        puff.material.opacity=.46;
+      }
+      journeyBoat.wakeX=boat.position.x;
+      journeyBoat.wakeZ=boat.position.z;
+    }
+  }
+  for(const puff of journeyBoat.wake){
+    if(puff.life<0)continue;
+    puff.life+=dt/1000;
+    if(puff.life>2.1){
+      puff.life=-1;
+      puff.mesh.visible=false;
+      continue;
+    }
+    const k=puff.life/2.1;
+    const size=(.7+k*1.7)*(journeyBoat.scale||2)*.55;
+    puff.mesh.scale.set(size,size,1);
+    puff.material.opacity=.46*(1-k);
+  }
+}
+window.__atlasBoat=journeyBoat;
 
 </script>
 </body>
